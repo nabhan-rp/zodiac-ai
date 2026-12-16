@@ -1,18 +1,25 @@
 <div class="min-h-screen flex flex-col bg-[#F7F8FA] text-slate-900">
-  <!-- Strict 3-Zone Top Bar Contract -->
+  <!-- Strict 3-Zone Single-Row Top Bar Contract -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-6">
-      <!-- Zone 1: Single text element wordmark -->
+    <div class="max-w-[1360px] mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-5">
+      <!-- Zone 1: Brand Emblem + Wordmark -->
       <button
         type="button"
         (click)="navigateTo(navItems[0])"
-        class="font-display text-lg sm:text-xl font-semibold tracking-tight text-slate-950 whitespace-nowrap shrink-0 hover:text-blue-900 transition-colors focus-visible:outline-2 focus-visible:outline-blue-700 rounded"
+        class="inline-flex items-center gap-1.5 sm:gap-2 font-display text-[15px] sm:text-xl font-semibold tracking-tight text-slate-950 whitespace-nowrap min-w-0 shrink hover:text-blue-900 transition-colors focus-visible:outline-2 focus-visible:outline-blue-700 rounded"
       >
-        Cakrawala Zodiak
+        <img
+          src="icon.svg"
+          alt=""
+          width="26"
+          height="26"
+          class="w-6 h-6 sm:w-7 sm:h-7 rounded-md shrink-0"
+        />
+        <span class="truncate">Cakrawala Zodiak</span>
       </button>
 
       <!-- Zone 2: 4 concise single-line text navigation links -->
-      <nav [attr.aria-label]="prefs.t('Navigasi utama', 'Main navigation')" class="hidden md:flex items-center gap-6 lg:gap-7">
+      <nav [attr.aria-label]="prefs.t('Navigasi utama', 'Main navigation')" class="hidden md:flex items-center gap-5 lg:gap-7">
         @for (item of navItems; track item.key) {
           <button
             type="button"
@@ -30,22 +37,22 @@
         }
       </nav>
 
-      <!-- Zone 3: Compact Language + Theme Switcher + 1 Primary Action -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- Zone 3: Language + Theme + Login/Account Popover + New Chat -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
         <!-- Bilingual Toggle (ID / EN) -->
         <button
           type="button"
           (click)="prefs.toggleLang()"
           [attr.aria-label]="prefs.t('Ganti bahasa ke English', 'Switch language to Indonesian')"
           [attr.title]="prefs.t('Bahasa Indonesia (klik untuk EN)', 'English (click for ID)')"
-          class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-mono font-semibold text-slate-800 min-h-[38px] min-w-[40px] transition-colors whitespace-nowrap shrink-0"
+          class="inline-flex items-center justify-center px-1.5 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-mono font-semibold text-slate-800 min-h-[36px] sm:min-h-[38px] min-w-[32px] sm:min-w-[40px] transition-colors whitespace-nowrap shrink-0"
         >
           {{ prefs.lang() === 'en' ? 'EN' : 'ID' }}
         </button>
 
-        <!-- 3-Mode Theme Switcher (System / Light / Dark) -->
+        <!-- 3-Mode Theme Switcher (Desktop) -->
         <div
-          class="hidden sm:inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-lg shrink-0"
+          class="hidden lg:inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-lg shrink-0"
           role="radiogroup"
           [attr.aria-label]="prefs.t('Pilih tema tampilan', 'Select appearance theme')"
         >
@@ -68,25 +75,210 @@
           }
         </div>
 
-        <!-- Mobile single-tap theme cycle -->
+        <!-- Compact single-tap theme cycle (< lg) -->
         <button
           type="button"
           (click)="prefs.cycleTheme()"
           [attr.aria-label]="themeTitle()"
           [attr.title]="themeTitle()"
-          class="sm:hidden inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 min-h-[38px] min-w-[38px] shrink-0"
+          class="lg:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 min-h-[36px] sm:min-h-[38px] min-w-[34px] sm:min-w-[38px] shrink-0"
         >
           <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">{{ themeIcon() }}</mat-icon>
         </button>
 
-        <!-- Primary Action -->
+        <!-- Login Button (Guest) OR Account Trigger + Popover (Authenticated / Session Code) -->
+        @if (!isAuthenticated()) {
+          <button
+            type="button"
+            (click)="openLoginModal()"
+            class="inline-flex items-center gap-1 sm:gap-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-xs sm:text-sm font-medium px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg min-h-[36px] sm:min-h-[40px] transition-colors whitespace-nowrap shrink-0"
+          >
+            <mat-icon class="!text-[16px] sm:!text-[17px] !w-[16px] sm:!w-[17px] !h-[16px] sm:!h-[17px] text-blue-800">login</mat-icon>
+            <span>{{ prefs.t('Masuk', 'Sign In') }}</span>
+          </button>
+        } @else {
+          <div #accountMenuContainer class="relative shrink-0">
+            <button
+              type="button"
+              (click)="toggleAccountMenu()"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="accountMenuOpen()"
+              [attr.aria-label]="prefs.t('Buka menu akun dan kuota', 'Open account and quota menu')"
+              class="inline-flex items-center gap-1.5 sm:gap-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-xs font-medium pl-1.5 pr-2 sm:pr-2.5 py-1.5 rounded-lg min-h-[38px] sm:min-h-[40px] transition-colors whitespace-nowrap shrink-0"
+            >
+              @if (store.oidcUser()) {
+                <span
+                  class="w-6 h-6 rounded-full bg-blue-800 text-white text-[11px] font-semibold inline-flex items-center justify-center shrink-0"
+                >
+                  {{ accountInitial() }}
+                </span>
+              } @else {
+                <span
+                  class="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-blue-800 inline-flex items-center justify-center shrink-0"
+                >
+                  <mat-icon class="!text-[14px] !w-[14px] !h-[14px]">vpn_key</mat-icon>
+                </span>
+              }
+              <span class="hidden sm:inline max-w-[104px] truncate text-slate-900">
+                {{ accountDisplayName() }}
+              </span>
+              <span
+                class="font-mono text-[11px] font-semibold tabular-nums"
+                [class.text-emerald-700]="quotaStatusLevel() === 'normal'"
+                [class.text-amber-700]="quotaStatusLevel() === 'warning'"
+                [class.text-rose-700]="quotaStatusLevel() === 'exhausted'"
+              >
+                {{ store.quota().window3h.remaining }}/{{ store.quota().window3h.limit }}
+              </span>
+              <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-slate-400">expand_more</mat-icon>
+            </button>
+
+            <!-- Account Popover Menu -->
+            @if (accountMenuOpen()) {
+              <div
+                role="menu"
+                [attr.aria-label]="prefs.t('Menu akun', 'Account menu')"
+                class="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50"
+              >
+                <!-- Identity Header -->
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-semibold text-slate-950 truncate">
+                      {{ accountDisplayName() }}
+                    </span>
+                    <span class="text-[11px] font-medium text-emerald-700 whitespace-nowrap shrink-0">
+                      {{ syncStatusLabel() }}
+                    </span>
+                  </div>
+                  @if (store.oidcUser(); as user) {
+                    @if (user.email) {
+                      <div class="text-xs text-slate-500 truncate">{{ user.email }}</div>
+                    }
+                    <div class="text-[11px] text-blue-800 font-medium">
+                      {{ prefs.t('VZ Account · Kuota 4× & Sync Lintas Perangkat', 'VZ Account · 4× Quota & Cross-Device Sync') }}
+                    </div>
+                  } @else {
+                    <div class="font-mono text-xs text-slate-600">{{ maskedSessionCode() }}</div>
+                    <div class="text-[11px] text-slate-500">
+                      {{ prefs.t('Kode Sesi Anonim · Sinkronisasi Riwayat', 'Anonymous Session Code · Thread Sync') }}
+                    </div>
+                  }
+                </div>
+
+                <!-- 3-Window Quota Breakdown -->
+                @let q = store.quota();
+                <div class="px-4 py-3 border-b border-slate-200 space-y-1.5">
+                  <div class="text-[11px] font-semibold text-slate-500">
+                    {{ prefs.t('Sisa Kuota Pemakaian', 'Remaining Usage Quota') }}
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg py-1.5 px-1">
+                      <div class="text-[10px] text-slate-500">{{ prefs.t('3 Jam', '3 Hours') }}</div>
+                      <div class="font-mono text-xs font-bold tabular-nums text-slate-950">
+                        {{ q.window3h.remaining }}/{{ q.window3h.limit }}
+                      </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg py-1.5 px-1">
+                      <div class="text-[10px] text-slate-500">{{ prefs.t('Harian', 'Daily') }}</div>
+                      <div class="font-mono text-xs font-bold tabular-nums text-slate-950">
+                        {{ q.windowDay.remaining }}/{{ q.windowDay.limit }}
+                      </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg py-1.5 px-1">
+                      <div class="text-[10px] text-slate-500">{{ prefs.t('Mingguan', 'Weekly') }}</div>
+                      <div class="font-mono text-xs font-bold tabular-nums text-slate-950">
+                        {{ q.windowWeek.remaining }}/{{ q.windowWeek.limit }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="p-1.5 space-y-0.5">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="openAccessFromMenu()"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-800 hover:bg-slate-50 text-left"
+                  >
+                    <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-blue-800">manage_accounts</mat-icon>
+                    <span>{{ prefs.t('Kelola Akses & Kode Sesi', 'Manage Access & Session Code') }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="openPersonaFromMenu()"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-800 hover:bg-slate-50 text-left"
+                  >
+                    <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-amber-700">auto_awesome</mat-icon>
+                    <span>{{ prefs.t('Studio Persona AI', 'Custom AI Persona Studio') }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="openCollabFromMenu()"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-800 hover:bg-slate-50 text-left"
+                  >
+                    <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-emerald-700">groups</mat-icon>
+                    <span>{{ prefs.t('Ruang Kolaborasi', 'Collaborative Rooms') }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="syncFromMenu()"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-800 hover:bg-slate-50 text-left"
+                  >
+                    <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-slate-600">sync</mat-icon>
+                    <span>{{ prefs.t('Sinkronkan Sekarang', 'Sync Now') }}</span>
+                  </button>
+                  @if (!pwa.isInstalled()) {
+                    <button
+                      type="button"
+                      role="menuitem"
+                      (click)="openInstallFromMenu()"
+                      class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-800 hover:bg-slate-50 text-left"
+                    >
+                      <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-blue-800">install_mobile</mat-icon>
+                      <span>{{ prefs.t('Pasang Aplikasi (PWA)', 'Install App (PWA)') }}</span>
+                    </button>
+                  }
+                </div>
+
+                <!-- Sign Out / Disconnect -->
+                <div class="p-1.5 border-t border-slate-200">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="signOutFromMenu()"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50 text-left"
+                  >
+                    <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">
+                      {{ store.oidcUser() ? 'logout' : 'link_off' }}
+                    </mat-icon>
+                    <span>
+                      {{
+                        store.oidcUser()
+                          ? prefs.t('Keluar dari Akun', 'Sign Out')
+                          : prefs.t('Lepas Kode Sesi', 'Disconnect Session Code')
+                      }}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Primary Action: New Chat (compact icon on narrow mobile, full label on sm+) -->
         <button
           type="button"
           (click)="onNewChat()"
-          class="inline-flex items-center gap-1.5 bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-medium px-3 sm:px-4 py-2 rounded-lg min-h-[38px] sm:min-h-[40px] transition-colors whitespace-nowrap shrink-0"
+          [attr.aria-label]="prefs.t('Obrolan Baru', 'New Chat')"
+          [attr.title]="prefs.t('Obrolan Baru', 'New Chat')"
+          class="inline-flex items-center justify-center gap-1.5 bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-medium px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg min-h-[36px] sm:min-h-[40px] min-w-[36px] sm:min-w-[38px] transition-colors whitespace-nowrap shrink-0"
         >
-          <mat-icon class="!text-[17px] !w-[17px] !h-[17px]">add</mat-icon>
-          <span>{{ prefs.t('Obrolan Baru', 'New Chat') }}</span>
+          <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">add</mat-icon>
+          <span class="hidden sm:inline">{{ prefs.t('Obrolan Baru', 'New Chat') }}</span>
         </button>
       </div>
     </div>
@@ -131,7 +323,7 @@
     }
   </main>
 
-  <!-- Quiet Editorial Footer with Public Live Changelog Trigger -->
+  <!-- Quiet Editorial Footer with Public Live Changelog & PWA Install Trigger -->
   <footer class="border-t border-slate-200 bg-white mt-auto">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-500">
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
@@ -144,8 +336,18 @@
           class="inline-flex items-center gap-1 font-medium text-blue-800 hover:underline whitespace-nowrap"
         >
           <mat-icon class="!text-[14px] !w-[14px] !h-[14px]">new_releases</mat-icon>
-          <span>{{ prefs.t('v2.0.0 · Catatan Rilis', "v2.0.0 · What's New") }}</span>
+          <span>{{ prefs.t('v2.1.0 · Catatan Rilis', "v2.1.0 · What's New") }}</span>
         </button>
+        @if (!pwa.isInstalled()) {
+          <button
+            type="button"
+            (click)="pwa.triggerInstallOrGuide()"
+            class="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-blue-800 hover:underline whitespace-nowrap"
+          >
+            <mat-icon class="!text-[14px] !w-[14px] !h-[14px]">install_mobile</mat-icon>
+            <span>{{ prefs.t('Pasang Aplikasi', 'Install App') }}</span>
+          </button>
+        }
       </div>
       <span>
         {{
@@ -157,6 +359,24 @@
       </span>
     </div>
   </footer>
+
+  <!-- Non-Intrusive Offline Status Indicator -->
+  @if (!pwa.isOnline()) {
+    <div
+      role="status"
+      class="fixed bottom-4 left-4 right-4 sm:right-auto z-40 max-w-md bg-amber-50 border border-amber-200 text-amber-950 px-3.5 py-2.5 rounded-xl shadow-md flex items-center gap-2.5 text-xs"
+    >
+      <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-amber-700 shrink-0">cloud_off</mat-icon>
+      <span>
+        {{
+          prefs.t(
+            'Mode Luring: Kalkulator, Ensiklopedia, dan Riwayat Lokal tetap dapat digunakan.',
+            'Offline Mode: Calculator, Encyclopedia, and Local History remain available.'
+          )
+        }}
+      </span>
+    </div>
+  }
 
   <!-- Workspace Modals -->
   @if (store.accessModalOpen()) {
@@ -170,5 +390,8 @@
   }
   @if (store.changelogModalOpen()) {
     <app-public-changelog-modal />
+  }
+  @if (pwa.installModalOpen()) {
+    <app-pwa-install-modal />
   }
 </div>

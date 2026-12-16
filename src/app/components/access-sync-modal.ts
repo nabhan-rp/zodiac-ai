@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   ElementRef,
   inject,
   OnDestroy,
@@ -70,21 +71,8 @@ declare global {
         </div>
 
         <div class="p-5 overflow-y-auto space-y-5">
-          <!-- Mode Tabs -->
+          <!-- Mode Tabs (VZ Account primary, Anonymous Session Code beside it) -->
           <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              [attr.aria-selected]="activeTab() === 'code'"
-              (click)="activeTab.set('code')"
-              class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors min-h-[40px]"
-              [class.bg-white]="activeTab() === 'code'"
-              [class.text-slate-950]="activeTab() === 'code'"
-              [class.shadow-xs]="activeTab() === 'code'"
-              [class.text-slate-600]="activeTab() !== 'code'"
-            >
-              {{ prefs.t('Kode Sesi Anonim', 'Anonymous Session Code') }}
-            </button>
             <button
               type="button"
               role="tab"
@@ -97,6 +85,19 @@ declare global {
               [class.text-slate-600]="activeTab() !== 'account'"
             >
               VZ Account
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === 'code'"
+              (click)="activeTab.set('code')"
+              class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors min-h-[40px]"
+              [class.bg-white]="activeTab() === 'code'"
+              [class.text-slate-950]="activeTab() === 'code'"
+              [class.shadow-xs]="activeTab() === 'code'"
+              [class.text-slate-600]="activeTab() !== 'code'"
+            >
+              {{ prefs.t('Kode Sesi Anonim', 'Anonymous Session Code') }}
             </button>
           </div>
 
@@ -337,7 +338,7 @@ export class AccessSyncModal implements OnDestroy {
   protected readonly prefs = inject(UiPrefs);
   private readonly platformId = inject(PLATFORM_ID);
 
-  readonly activeTab = signal<'code' | 'account'>('code');
+  readonly activeTab = signal<'code' | 'account'>(this.store.accessModalTab());
   readonly restoreCodeControl = new FormControl('', { nonNullable: true });
   readonly creatingCode = signal(false);
   readonly restoringCode = signal(false);
@@ -348,9 +349,13 @@ export class AccessSyncModal implements OnDestroy {
   private turnstileWidgetId: string | null = null;
 
   constructor() {
-    if (isPlatformBrowser(this.platformId)) {
-      setTimeout(() => this.tryRenderTurnstile(), 150);
-    }
+    effect(() => {
+      const tab = this.activeTab();
+      const host = this.turnstileHost();
+      if (isPlatformBrowser(this.platformId) && tab === 'code' && host) {
+        setTimeout(() => this.tryRenderTurnstile(), 80);
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -364,6 +369,7 @@ export class AccessSyncModal implements OnDestroy {
   }
 
   private tryRenderTurnstile(): void {
+    if (this.turnstileWidgetId) return;
     const siteKey = this.store.clientConfig()?.turnstileSiteKey;
     const enforced = this.store.clientConfig()?.turnstileEnforced;
     const hostEl = this.turnstileHost()?.nativeElement;

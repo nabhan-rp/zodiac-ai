@@ -18,6 +18,7 @@ import {
   CustomPersona,
   DocumentAnalysisResult,
   GroundingProvider,
+  InstructionMode,
   LensMode,
   MemoryStatsSnapshot,
   OidcUserProfile,
@@ -29,15 +30,25 @@ import {
   StorageMode,
   SyncStatus,
   UploadedDocChunk,
+  UserInstructionProfile,
   WebSourceRef,
   ZodiacCatalogResponse,
 } from '../models/zodiac.models';
+import {
+  createDefaultInstructionProfile,
+  getActiveCustomEntry,
+  getActivePresetAddon,
+  mergeInstructionProfiles,
+  normalizeInstructionMode,
+  sanitizeInstructionProfile,
+} from '../../lib/instruction-profile';
 import { UiPrefs } from './ui-prefs';
 
 const SESSIONS_STORAGE_KEY = 'cakrawala_zodiak_sessions_v2';
 const LEGACY_SESSIONS_KEY = 'cakrawala_zodiak_sessions_v1';
 const SESSION_CODE_KEY = 'cakrawala_zodiak_session_code_v1';
 const DOC_CHUNKS_KEY = 'cakrawala_zodiak_doc_chunks_v1';
+const INSTRUCTION_PROFILE_KEY = 'cakrawala_zodiak_instruction_profile_v1';
 const RECYCLE_BIN_MS = 14 * 24 * 60 * 60 * 1000;
 
 interface ChatApiResponse {
@@ -70,10 +81,17 @@ export class ZodiacStore {
 
   readonly activeSection = signal<ActiveSection>('chat');
   readonly accessModalOpen = signal(false);
+  readonly accessModalTab = signal<'account' | 'code'>('account');
   readonly personaModalOpen = signal(false);
   readonly collabModalOpen = signal(false);
   readonly changelogModalOpen = signal(false);
   readonly pendingRoomCode = signal<string>('');
+
+  readonly instructionProfile = signal<UserInstructionProfile>(createDefaultInstructionProfile());
+  readonly instructionSyncStatus = signal<'local' | 'syncing' | 'synced'>('local');
+  readonly activeCustomInstruction = computed(() => getActiveCustomEntry(this.instructionProfile()));
+  readonly activePresetAddon = computed(() => getActivePresetAddon(this.instructionProfile()));
+  private instructionSyncTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly catalog = signal<ZodiacCatalogResponse | null>(null);
   readonly catalogLoading = signal(false);
@@ -209,6 +227,7 @@ export class ZodiacStore {
       modelId: raw.modelId ?? 'auto',
       reasoningMode: raw.reasoningMode ?? 'fast',
       groundingProvider: raw.groundingProvider ?? 'google',
+      instructionMode: normalizeInstructionMode(raw.instructionMode),
       presetInstructionId: raw.presetInstructionId ?? 'default',
       customInstruction: raw.customInstruction ?? '',
       personaId: raw.personaId ?? null,
@@ -224,6 +243,7 @@ export class ZodiacStore {
 
   private createEmptySession(lens: LensMode = 'seimbang', sourceMode: SourceMode = 'korpus'): ChatSession {
     const now = Date.now();
+    const prof = this.instructionProfile();
     return {
       id: `ses-${now}-${Math.random().toString(36).slice(2, 7)}`,
       title: this.prefs.t('Obrolan Baru', 'New Chat'),
@@ -232,8 +252,14 @@ export class ZodiacStore {
       modelId: 'auto',
       reasoningMode: 'fast',
       groundingProvider: 'google',
-      presetInstructionId: 'default',
-      customInstruction: '',
+      instructionMode: prof.mode,
+      presetInstructionId: prof.presetId,
+      customInstruction:
+        prof.mode === 'custom_only'
+          ? getActiveCustomEntry(prof).text
+          : prof.mode === 'preset'
+            ? getActivePresetAddon(prof)
+            : '',
       personaId: null,
       pinned: false,
       parentThreadId: null,
@@ -251,6 +277,10 @@ export class ZodiacStore {
         const savedCode = localStorage.getItem(SESSION_CODE_KEY);
         if (savedCode && savedCode.startsWith('ZK-')) {
           this.sessionCode.set(savedCode);
+        }
+        const savedProfileRaw = localStorage.getItem(INSTRUCTION_PROFILE_KEY);
+        if (savedProfileRaw) {
+          this.instructionProfile.set(sanitizeInstructionProfile(JSON.parse(savedProfileRaw)));
         }
         const savedChunks = localStorage.getItem(DOC_CHUNKS_KEY);
         if (savedChunks) {
@@ -297,12 +327,22 @@ export class ZodiacStore {
     }
   }
 
+  private persistInstructionProfileLocal(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      localStorage.setItem(INSTRUCTION_PROFILE_KEY, JSON.stringify(this.instructionProfile()));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
   private async bootstrapClientIdentity(): Promise<void> {
     await this.loadClientConfig();
     await this.refreshAuthStatus();
     if (this.oidcUser()) {
       void this.loadPersonas();
       void this.loadCollabRooms();
+      void this.loadRemoteInstructionProfile();
     }
     if (this.authTier() !== 'guest') {
       void this.syncSessionsNow();
@@ -362,8 +402,15 @@ export class ZodiacStore {
     this.activeSection.set(section);
   }
 
-  openAccessModal(): void {
+  openAccessModal(tab?: 'account' | 'code'): void {
     this.authError.set(null);
+    if (tab) {
+      this.accessModalTab.set(tab);
+    } else if (!this.oidcUser() && this.sessionCode()) {
+      this.accessModalTab.set('code');
+    } else {
+      this.accessModalTab.set('account');
+    }
     this.accessModalOpen.set(true);
   }
 
@@ -410,6 +457,7 @@ export class ZodiacStore {
         modelId: s.modelId,
         reasoningMode: s.reasoningMode,
         groundingProvider: s.groundingProvider,
+        instructionMode: s.instructionMode,
         presetInstructionId: s.presetInstructionId,
         customInstruction: s.customInstruction,
         personaId: s.personaId,
@@ -613,6 +661,7 @@ export class ZodiacStore {
     if (this.oidcUser()) {
       void this.loadPersonas();
       void this.loadCollabRooms();
+      void this.loadRemoteInstructionProfile();
       void this.syncSessionsNow();
     }
   }
@@ -627,6 +676,7 @@ export class ZodiacStore {
     this.oidcUser.set(null);
     this.personas.set([]);
     this.collabRooms.set([]);
+    this.instructionSyncStatus.set('local');
     this.updateActiveSession({ personaId: null });
     await this.refreshAuthStatus();
   }
@@ -798,12 +848,193 @@ export class ZodiacStore {
     this.updateActiveSession({ groundingProvider });
   }
 
+  private commitInstructionProfile(next: UserInstructionProfile): void {
+    const stamped: UserInstructionProfile = { ...next, updatedAt: Date.now() };
+    this.instructionProfile.set(stamped);
+    this.persistInstructionProfileLocal();
+
+    const effectiveCustom =
+      stamped.mode === 'custom_only'
+        ? getActiveCustomEntry(stamped).text
+        : stamped.mode === 'preset'
+          ? getActivePresetAddon(stamped)
+          : '';
+    this.updateActiveSession({
+      instructionMode: stamped.mode,
+      presetInstructionId: stamped.presetId,
+      customInstruction: effectiveCustom,
+    });
+
+    if (this.oidcUser() && this.isOnline()) {
+      this.instructionSyncStatus.set('syncing');
+      if (this.instructionSyncTimer) clearTimeout(this.instructionSyncTimer);
+      this.instructionSyncTimer = setTimeout(() => {
+        void this.pushInstructionProfileRemote();
+      }, 450);
+    } else {
+      this.instructionSyncStatus.set('local');
+    }
+  }
+
+  async loadRemoteInstructionProfile(): Promise<void> {
+    if (!this.oidcUser() || !isPlatformBrowser(this.platformId)) return;
+    this.instructionSyncStatus.set('syncing');
+    try {
+      const res = await firstValueFrom(
+        this.http.get<{ storageMode: StorageMode; profile: UserInstructionProfile | null }>(
+          `${this.apiBase()}/instructions/profile`,
+          this.authOptions(),
+        ),
+      );
+      if (res.profile) {
+        const merged = mergeInstructionProfiles(this.instructionProfile(), sanitizeInstructionProfile(res.profile));
+        this.instructionProfile.set(merged);
+        this.persistInstructionProfileLocal();
+        this.updateActiveSession({
+          instructionMode: merged.mode,
+          presetInstructionId: merged.presetId,
+          customInstruction:
+            merged.mode === 'custom_only'
+              ? getActiveCustomEntry(merged).text
+              : merged.mode === 'preset'
+                ? getActivePresetAddon(merged)
+                : '',
+        });
+        if (merged.updatedAt > res.profile.updatedAt) {
+          await this.pushInstructionProfileRemote();
+          return;
+        }
+      } else {
+        await this.pushInstructionProfileRemote();
+        return;
+      }
+      this.instructionSyncStatus.set('synced');
+    } catch {
+      this.instructionSyncStatus.set('local');
+    }
+  }
+
+  async pushInstructionProfileRemote(): Promise<void> {
+    if (!this.oidcUser() || !isPlatformBrowser(this.platformId) || !this.isOnline()) {
+      this.instructionSyncStatus.set('local');
+      return;
+    }
+    this.instructionSyncStatus.set('syncing');
+    try {
+      await firstValueFrom(
+        this.http.put<{ storageMode: StorageMode; profile: UserInstructionProfile }>(
+          `${this.apiBase()}/instructions/profile`,
+          { profile: this.instructionProfile() },
+          this.authOptions(),
+        ),
+      );
+      this.instructionSyncStatus.set('synced');
+    } catch {
+      this.instructionSyncStatus.set('local');
+    }
+  }
+
+  setInstructionMode(mode: InstructionMode): void {
+    const cur = this.instructionProfile();
+    this.commitInstructionProfile({ ...cur, mode });
+  }
+
   setPresetInstruction(presetInstructionId: string): void {
-    this.updateActiveSession({ presetInstructionId });
+    const cur = this.instructionProfile();
+    this.commitInstructionProfile({
+      ...cur,
+      mode: 'preset',
+      presetId: presetInstructionId,
+    });
+  }
+
+  setActivePresetAddon(text: string): void {
+    const cur = this.instructionProfile();
+    this.commitInstructionProfile({
+      ...cur,
+      presetAddons: {
+        ...cur.presetAddons,
+        [cur.presetId]: text.slice(0, 1500),
+      },
+    });
+  }
+
+  selectCustomInstructionProfile(id: string): void {
+    const cur = this.instructionProfile();
+    if (!cur.customProfiles.some((c) => c.id === id)) return;
+    this.commitInstructionProfile({
+      ...cur,
+      mode: 'custom_only',
+      activeCustomId: id,
+    });
+  }
+
+  addCustomInstructionProfile(customName?: string): void {
+    const cur = this.instructionProfile();
+    if (cur.customProfiles.length >= 20) return;
+    const now = Date.now();
+    const idx = cur.customProfiles.length + 1;
+    const labelPrefix = this.prefs.t('Kustom', 'Custom');
+    const newId = `custom-${now}-${Math.random().toString(36).slice(2, 5)}`;
+    const nextEntry = {
+      id: newId,
+      name: (customName?.trim() || `${labelPrefix} ${idx}`).slice(0, 48),
+      text: '',
+      updatedAt: now,
+    };
+    this.commitInstructionProfile({
+      ...cur,
+      mode: 'custom_only',
+      customProfiles: [...cur.customProfiles, nextEntry],
+      activeCustomId: newId,
+    });
+  }
+
+  renameCustomInstructionProfile(id: string, rawName: string): void {
+    const cur = this.instructionProfile();
+    const cleaned = rawName.trim().slice(0, 48);
+    if (!cleaned) return;
+    const now = Date.now();
+    this.commitInstructionProfile({
+      ...cur,
+      customProfiles: cur.customProfiles.map((c) => (c.id === id ? { ...c, name: cleaned, updatedAt: now } : c)),
+    });
+  }
+
+  updateActiveCustomInstructionText(text: string): void {
+    const cur = this.instructionProfile();
+    const activeId = cur.activeCustomId;
+    const now = Date.now();
+    this.commitInstructionProfile({
+      ...cur,
+      customProfiles: cur.customProfiles.map((c) =>
+        c.id === activeId ? { ...c, text: text.slice(0, 2000), updatedAt: now } : c,
+      ),
+    });
+  }
+
+  deleteCustomInstructionProfile(id: string): void {
+    const cur = this.instructionProfile();
+    if (cur.customProfiles.length <= 1) {
+      this.updateActiveCustomInstructionText('');
+      return;
+    }
+    const remaining = cur.customProfiles.filter((c) => c.id !== id);
+    const nextActive = cur.activeCustomId === id ? remaining[0].id : cur.activeCustomId;
+    this.commitInstructionProfile({
+      ...cur,
+      customProfiles: remaining,
+      activeCustomId: nextActive,
+    });
   }
 
   setCustomInstruction(customInstruction: string): void {
-    this.updateActiveSession({ customInstruction });
+    const mode = this.instructionProfile().mode;
+    if (mode === 'custom_only') {
+      this.updateActiveCustomInstructionText(customInstruction);
+    } else if (mode === 'preset') {
+      this.setActivePresetAddon(customInstruction);
+    }
   }
 
   setPersonaId(personaId: string | null): void {
@@ -899,6 +1130,16 @@ export class ZodiacStore {
     this.chatError.set(null);
     this.needsNewSessionTurnstile.set(false);
 
+    const activeProf = this.instructionProfile();
+    const effectiveInstructionMode = activeProf.mode;
+    const effectivePresetId = effectiveInstructionMode === 'preset' ? activeProf.presetId : '';
+    const effectiveCustomInstruction =
+      effectiveInstructionMode === 'off'
+        ? ''
+        : effectiveInstructionMode === 'custom_only'
+          ? getActiveCustomEntry(activeProf).text
+          : getActivePresetAddon(activeProf);
+
     try {
       const resp = await firstValueFrom(
         this.http.post<ChatApiResponse>(
@@ -912,8 +1153,9 @@ export class ZodiacStore {
             modelId: current.modelId,
             reasoningMode: current.reasoningMode,
             groundingProvider: current.groundingProvider,
-            presetInstructionId: current.presetInstructionId,
-            customInstruction: current.customInstruction,
+            instructionMode: effectiveInstructionMode,
+            presetInstructionId: effectivePresetId,
+            customInstruction: effectiveCustomInstruction,
             personaId: this.oidcUser() ? current.personaId : null,
             quotedMessage: activeQuote ?? undefined,
             history: priorHistory,

@@ -87,6 +87,38 @@ export class PublicChangelogModal {
 
   readonly releases: PublicReleaseEntry[] = [
     {
+      version: 'v2.1.0',
+      date: '2026-12-16',
+      badgeId: 'Terbaru · Akses, Instruksi & PWA',
+      badgeEn: 'Latest · Sign-In, Instructions & PWA',
+      summaryId:
+        'Akses masuk kini tampil langsung di pojok kanan atas di seluruh halaman, Instruksi Khusus hadir dalam 3 mode fleksibel (Mati, Tanpa Preset multi-profil, dan Preset independen), serta dukungan pemasangan aplikasi (PWA) lintas perangkat dan mode luring.',
+      summaryEn:
+        'Sign-In is now directly visible in the top-right header across every page, Custom Instructions gain 3 flexible modes (Off, multi-profile No Preset, and independent Per-Preset addenda), plus multi-OS installable PWA & offline tool support.',
+      highlights: [
+        {
+          id: 'Tombol Masuk langsung di header kanan atas dan sidebar; berubah otomatis menjadi avatar, nama/kode sesi, sisa kuota 3 jam, serta menu akun lengkap dengan tombol keluar.',
+          en: 'Direct Sign-In button in the top-right header and sidebar; transforms into your avatar, name/session code, remaining 3h quota, and full account menu with sign-out.',
+        },
+        {
+          id: 'Instruksi Khusus 3-Mode: Mati (Off dengan teks tetap tersimpan), Tanpa Preset (bisa menyimpan lebih dari satu instruksi murni tanpa preset), dan Preset dengan catatan tambahan terpisah untuk tiap preset.',
+          en: '3-Mode Custom Instructions: Off (preserves drafts), No Preset (save multiple pure custom instructions with zero preset injection), and Preset mode with independent addenda per preset.',
+        },
+        {
+          id: 'Sinkronisasi profil Instruksi Khusus otomatis lintas perangkat untuk akun yang masuk, sementara pengguna tanpa login tersimpan privat di browser masing-masing.',
+          en: 'Automatic cross-device sync of Custom Instruction profiles for signed-in accounts, while non-signed-in users stay stored privately in their browser.',
+        },
+        {
+          id: 'Dukungan Aplikasi Web Progresif (PWA) lintas Android, iOS/iPadOS, Windows, macOS, dan Linux lengkap dengan panduan pemasangan serta mode luring untuk Kalkulator 360°, Ensiklopedia, dan riwayat lokal.',
+          en: 'Multi-OS Progressive Web App (PWA) install support across Android, iOS/iPadOS, Windows, macOS, and Linux with adaptive guides and offline access for the 360° Calculator, Encyclopedia, and local chat history.',
+        },
+        {
+          id: 'Ikon kompas eklitika baru di tab browser, layar utama perangkat, dan pratinjau tautan bagikan.',
+          en: 'New ecliptic compass brand icon for browser tabs, home screens, and rich link previews.',
+        },
+      ],
+    },
+    {
       version: 'v2.0.0',
       date: '2026-12-16',
       badgeId: 'Rilis Utama · Ruang Kerja Lengkap',

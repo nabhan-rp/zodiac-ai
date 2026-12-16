@@ -7,6 +7,10 @@ import {
   QuotaSnapshot,
 } from '../src/lib/quota-policy';
 import { CollabRoomPolicySpec } from '../src/lib/collab-policy';
+import {
+  sanitizeInstructionProfile,
+  UserInstructionProfile,
+} from '../src/lib/instruction-profile';
 
 export interface OidcSessionRecord {
   sid: string;
@@ -39,6 +43,7 @@ export interface PersistedThreadPayload {
   modelId: string;
   reasoningMode: string;
   groundingProvider: string;
+  instructionMode?: string;
   presetInstructionId: string;
   customInstruction: string;
   personaId: string | null;
@@ -55,6 +60,7 @@ const memKv = new Map<string, { value: string; expiresAt: number }>();
 const memAnonAccounts = new Map<string, { id: string; codeHash: string; createdAt: number }>();
 const memThreads = new Map<string, Map<string, PersistedThreadPayload>>();
 const memPersonas = new Map<string, PersistedPersonaRecord[]>();
+const memInstructionProfiles = new Map<string, UserInstructionProfile>();
 const memCollabRooms = new Map<string, CollabRoomPolicySpec>();
 
 export async function kvGetString(env: EdgeEnv, key: string): Promise<string | null> {
@@ -224,9 +230,9 @@ export async function syncThreadsForOwner(
         await env.DB.prepare(
           `INSERT INTO chat_threads (
             id, owner_key, title, lens, source_mode, model_id, reasoning_mode,
-            grounding_provider, preset_instruction_id, custom_instruction, persona_id,
+            grounding_provider, instruction_mode, preset_instruction_id, custom_instruction, persona_id,
             pinned, parent_thread_id, deleted_at, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
             title = excluded.title,
             lens = excluded.lens,
@@ -234,6 +240,7 @@ export async function syncThreadsForOwner(
             model_id = excluded.model_id,
             reasoning_mode = excluded.reasoning_mode,
             grounding_provider = excluded.grounding_provider,
+            instruction_mode = excluded.instruction_mode,
             preset_instruction_id = excluded.preset_instruction_id,
             custom_instruction = excluded.custom_instruction,
             persona_id = excluded.persona_id,
@@ -251,6 +258,7 @@ export async function syncThreadsForOwner(
             th.modelId,
             th.reasoningMode,
             th.groundingProvider,
+            th.instructionMode || 'preset',
             th.presetInstructionId,
             th.customInstruction,
             th.personaId,
@@ -354,6 +362,7 @@ export async function loadThreadsForOwner(
           modelId: String(r['model_id'] ?? 'auto'),
           reasoningMode: String(r['reasoning_mode'] ?? 'fast'),
           groundingProvider: String(r['grounding_provider'] ?? 'google'),
+          instructionMode: String(r['instruction_mode'] ?? 'preset'),
           presetInstructionId: String(r['preset_instruction_id'] ?? 'default'),
           customInstruction: String(r['custom_instruction'] ?? ''),
           personaId: r['persona_id'] ? String(r['persona_id']) : null,
@@ -489,6 +498,92 @@ export async function deletePersonaForOidc(
     oidcSub,
     list.filter((p) => p.id !== personaId),
   );
+}
+
+export async function getInstructionProfileForOidc(
+  env: EdgeEnv,
+  oidcSub: string,
+): Promise<{ storageMode: 'd1' | 'local_only'; profile: UserInstructionProfile | null }> {
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare(
+        'SELECT * FROM user_instruction_profiles WHERE owner_oidc_sub = ? LIMIT 1',
+      )
+        .bind(oidcSub)
+        .first<Record<string, unknown>>();
+      if (!row) {
+        return { storageMode: 'd1', profile: null };
+      }
+      let presetAddons: Record<string, string> = {};
+      let customProfiles: unknown[] = [];
+      try {
+        presetAddons = JSON.parse(String(row['preset_addons_json'] ?? '{}')) as Record<string, string>;
+      } catch {
+        presetAddons = {};
+      }
+      try {
+        customProfiles = JSON.parse(String(row['custom_profiles_json'] ?? '[]')) as unknown[];
+      } catch {
+        customProfiles = [];
+      }
+      const profile = sanitizeInstructionProfile({
+        mode: row['mode'],
+        presetId: row['preset_id'],
+        presetAddons,
+        customProfiles,
+        activeCustomId: row['active_custom_id'],
+        updatedAt: Number(row['updated_at'] ?? Date.now()),
+      });
+      return { storageMode: 'd1', profile };
+    } catch {
+      // Circuit-breaker fallback
+    }
+  }
+  return {
+    storageMode: 'local_only',
+    profile: memInstructionProfiles.get(oidcSub) ?? null,
+  };
+}
+
+export async function upsertInstructionProfileForOidc(
+  env: EdgeEnv,
+  oidcSub: string,
+  rawProfile: unknown,
+): Promise<{ storageMode: 'd1' | 'local_only'; profile: UserInstructionProfile }> {
+  const profile = sanitizeInstructionProfile(rawProfile);
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        `INSERT INTO user_instruction_profiles (
+          owner_oidc_sub, mode, preset_id, preset_addons_json,
+          custom_profiles_json, active_custom_id, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(owner_oidc_sub) DO UPDATE SET
+          mode = excluded.mode,
+          preset_id = excluded.preset_id,
+          preset_addons_json = excluded.preset_addons_json,
+          custom_profiles_json = excluded.custom_profiles_json,
+          active_custom_id = excluded.active_custom_id,
+          updated_at = excluded.updated_at
+        WHERE excluded.updated_at >= user_instruction_profiles.updated_at`,
+      )
+        .bind(
+          oidcSub,
+          profile.mode,
+          profile.presetId,
+          JSON.stringify(profile.presetAddons),
+          JSON.stringify(profile.customProfiles),
+          profile.activeCustomId,
+          profile.updatedAt,
+        )
+        .run();
+      return { storageMode: 'd1', profile };
+    } catch {
+      // Circuit-breaker fallback
+    }
+  }
+  memInstructionProfiles.set(oidcSub, profile);
+  return { storageMode: 'local_only', profile };
 }
 
 export async function saveCollabRoom(env: EdgeEnv, room: CollabRoomPolicySpec): Promise<void> {

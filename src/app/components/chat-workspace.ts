@@ -12,7 +12,15 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { ChatMessage, GroundingProvider, LensMode, ReasoningMode, SourceMode } from '../models/zodiac.models';
+import {
+  ChatMessage,
+  GroundingProvider,
+  InstructionMode,
+  LensMode,
+  ReasoningMode,
+  SourceMode,
+} from '../models/zodiac.models';
+import { PwaManager } from '../services/pwa';
 import { UiPrefs } from '../services/ui-prefs';
 import { ZodiacStore } from '../services/zodiac-store';
 
@@ -173,22 +181,24 @@ interface StarterPrompt {
         <div class="border-t border-slate-200 pt-3 space-y-1.5">
           <button
             type="button"
-            (click)="store.openAccessModal()"
-            class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 border border-slate-200 transition-colors"
+            (click)="store.openAccessModal(store.oidcUser() || !store.sessionCode() ? 'account' : 'code')"
+            class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-800 hover:bg-slate-50 border border-slate-200 transition-colors"
           >
             <span class="flex items-center gap-2 min-w-0">
-              <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-blue-800 shrink-0">key</mat-icon>
+              <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-blue-800 shrink-0">
+                {{ store.oidcUser() ? 'account_circle' : store.sessionCode() ? 'vpn_key' : 'login' }}
+              </mat-icon>
               <span class="truncate">
                 {{
                   store.oidcUser()
                     ? store.oidcUser()!.name
                     : store.sessionCode()
                       ? prefs.t('Kode Sesi Aktif', 'Session Code Active')
-                      : prefs.t('Akses & Sinkronisasi', 'Access & Sync')
+                      : prefs.t('Masuk / Kode Sesi', 'Sign In / Session Code')
                 }}
               </span>
             </span>
-            <span class="font-mono text-[10px] text-slate-500 shrink-0">
+            <span class="font-mono text-[10px] tabular-nums text-slate-500 shrink-0">
               {{ store.quota().window3h.remaining }}/{{ store.quota().window3h.limit }}
             </span>
           </button>
@@ -223,6 +233,20 @@ interface StarterPrompt {
             }
           </button>
 
+          @if (!pwa.isInstalled()) {
+            <button
+              type="button"
+              (click)="pwa.triggerInstallOrGuide()"
+              class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 border border-slate-200 transition-colors"
+            >
+              <span class="flex items-center gap-2 min-w-0">
+                <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-blue-800 shrink-0">install_mobile</mat-icon>
+                <span class="truncate">{{ prefs.t('Pasang Aplikasi', 'Install App') }}</span>
+              </span>
+              <span class="text-[10px] text-slate-400 shrink-0">PWA</span>
+            </button>
+          }
+
           <button
             type="button"
             (click)="store.openChangelogModal()"
@@ -232,7 +256,7 @@ interface StarterPrompt {
               <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-slate-500 shrink-0">new_releases</mat-icon>
               <span class="truncate">{{ prefs.t('Catatan Pembaruan', "What's New") }}</span>
             </span>
-            <span class="font-mono text-[10px] text-slate-400">v2.0.0</span>
+            <span class="font-mono text-[10px] text-slate-400">v2.1.0</span>
           </button>
         </div>
       </aside>
@@ -327,15 +351,16 @@ interface StarterPrompt {
             <button
               type="button"
               (click)="showInstructionPanel.set(!showInstructionPanel())"
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium min-h-[34px] transition-colors"
-              [class.bg-blue-50]="showInstructionPanel() || store.activeSession().presetInstructionId !== 'default' || !!store.activeSession().customInstruction"
-              [class.border-blue-300]="showInstructionPanel() || store.activeSession().presetInstructionId !== 'default' || !!store.activeSession().customInstruction"
-              [class.text-blue-900]="showInstructionPanel() || store.activeSession().presetInstructionId !== 'default' || !!store.activeSession().customInstruction"
-              [class.border-slate-200]="!showInstructionPanel() && store.activeSession().presetInstructionId === 'default' && !store.activeSession().customInstruction"
-              [class.text-slate-600]="!showInstructionPanel() && store.activeSession().presetInstructionId === 'default' && !store.activeSession().customInstruction"
+              [attr.aria-expanded]="showInstructionPanel()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium min-h-[34px] transition-colors"
+              [class.bg-blue-50]="showInstructionPanel() || instructionBadgeHighlighted()"
+              [class.border-blue-300]="showInstructionPanel() || instructionBadgeHighlighted()"
+              [class.text-blue-900]="showInstructionPanel() || instructionBadgeHighlighted()"
+              [class.border-slate-200]="!showInstructionPanel() && !instructionBadgeHighlighted()"
+              [class.text-slate-600]="!showInstructionPanel() && !instructionBadgeHighlighted()"
             >
               <mat-icon class="!text-[15px] !w-[15px] !h-[15px]">tune</mat-icon>
-              <span>{{ prefs.t('Instruksi Khusus', 'Custom Instructions') }}</span>
+              <span>{{ instructionButtonLabel() }}</span>
             </button>
 
             @if (store.activeSession().sourceMode === 'dokumen') {
@@ -351,34 +376,205 @@ interface StarterPrompt {
             }
           </div>
 
-          <!-- Collapsible Preset + Custom Instructions Drawer -->
+          <!-- Collapsible 3-Mode Custom Instructions Drawer (Off / Pure Custom >1 / Per-Preset Addon) -->
           @if (showInstructionPanel()) {
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-medium text-slate-600">{{ prefs.t('Preset:', 'Preset:') }}</span>
-                @for (preset of store.presets(); track preset.id) {
-                  <button
-                    type="button"
-                    (click)="store.setPresetInstruction(preset.id)"
-                    class="text-xs px-2.5 py-1 rounded-md border transition-colors"
-                    [class.bg-blue-800]="store.activeSession().presetInstructionId === preset.id"
-                    [class.text-white]="store.activeSession().presetInstructionId === preset.id"
-                    [class.border-blue-800]="store.activeSession().presetInstructionId === preset.id"
-                    [class.bg-white]="store.activeSession().presetInstructionId !== preset.id"
-                    [class.border-slate-200]="store.activeSession().presetInstructionId !== preset.id"
-                    [class.text-slate-700]="store.activeSession().presetInstructionId !== preset.id"
-                  >
-                    {{ preset.shortLabel }}
-                  </button>
-                }
+            @let prof = store.instructionProfile();
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+              <!-- Mode Selector + Storage Scope Indicator -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div
+                  class="inline-flex items-center gap-1 p-0.5 bg-slate-200/70 rounded-lg"
+                  role="radiogroup"
+                  [attr.aria-label]="prefs.t('Mode instruksi khusus', 'Custom instruction mode')"
+                >
+                  @for (m of instructionModes; track m.key) {
+                    <button
+                      type="button"
+                      role="radio"
+                      [attr.aria-checked]="prof.mode === m.key"
+                      (click)="store.setInstructionMode(m.key)"
+                      class="px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap min-h-[30px]"
+                      [class.bg-white]="prof.mode === m.key"
+                      [class.text-slate-950]="prof.mode === m.key"
+                      [class.shadow-xs]="prof.mode === m.key"
+                      [class.text-slate-600]="prof.mode !== m.key"
+                    >
+                      {{ prefs.t(m.idLabel, m.enLabel) }}
+                    </button>
+                  }
+                </div>
+
+                <span class="text-[11px] text-slate-500 inline-flex items-center gap-1">
+                  <mat-icon class="!text-[14px] !w-[14px] !h-[14px]">
+                    {{ store.oidcUser() ? 'cloud_done' : 'laptop' }}
+                  </mat-icon>
+                  <span>
+                    @if (store.oidcUser()) {
+                      {{
+                        store.instructionSyncStatus() === 'syncing'
+                          ? prefs.t('Menyinkronkan profil…', 'Syncing profile…')
+                          : prefs.t('Sinkron lintas perangkat (Akun)', 'Synced across devices (Account)')
+                      }}
+                    } @else {
+                      {{ prefs.t('Tersimpan lokal di browser ini', 'Saved locally in this browser') }}
+                    }
+                  </span>
+                </span>
               </div>
-              <textarea
-                rows="2"
-                [value]="store.activeSession().customInstruction"
-                (input)="onCustomInstructionInput($event)"
-                [placeholder]="prefs.t('Tambahkan instruksi gaya jawaban khusus untuk percakapan ini…', 'Add custom style or formatting instructions for this chat…')"
-                class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 resize-none"
-              ></textarea>
+
+              <!-- MODE 1: OFF (Preserves drafts safely) -->
+              @if (prof.mode === 'off') {
+                <div class="bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-xs text-slate-600 space-y-1.5">
+                  <div class="font-medium text-slate-800">
+                    {{ prefs.t('Instruksi Khusus sedang nonaktif (Off).', 'Custom Instructions are currently Off.') }}
+                  </div>
+                  <p class="leading-relaxed">
+                    {{
+                      prefs.t(
+                        'AI tidak menerima preset maupun instruksi tambahan apa pun. Seluruh teks preset dan instruksi murni Anda tetap tersimpan aman dan langsung aktif lagi saat Anda menyalakannya kembali.',
+                        'No preset or custom text is sent to the AI. All your saved preset addenda and pure custom instructions remain preserved and ready whenever you switch back.'
+                      )
+                    }}
+                  </p>
+                </div>
+              }
+
+              <!-- MODE 2: NO PRESET / PURE CUSTOM (Supports >1 saved custom instructions, ZERO preset injection) -->
+              @if (prof.mode === 'custom_only') {
+                @let activeCustom = store.activeCustomInstruction();
+                <div class="space-y-2.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    @for (entry of prof.customProfiles; track entry.id) {
+                      <button
+                        type="button"
+                        (click)="store.selectCustomInstructionProfile(entry.id)"
+                        class="text-xs px-2.5 py-1 rounded-md border transition-colors whitespace-nowrap"
+                        [class.bg-blue-800]="prof.activeCustomId === entry.id"
+                        [class.text-white]="prof.activeCustomId === entry.id"
+                        [class.border-blue-800]="prof.activeCustomId === entry.id"
+                        [class.bg-white]="prof.activeCustomId !== entry.id"
+                        [class.border-slate-200]="prof.activeCustomId !== entry.id"
+                        [class.text-slate-700]="prof.activeCustomId !== entry.id"
+                      >
+                        {{ entry.name }}
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      (click)="store.addCustomInstructionProfile()"
+                      [disabled]="prof.customProfiles.length >= 20"
+                      class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md border border-dashed border-slate-300 bg-white hover:bg-slate-100 text-blue-800 font-medium transition-colors"
+                    >
+                      <mat-icon class="!text-[14px] !w-[14px] !h-[14px]">add</mat-icon>
+                      <span>{{ prefs.t('Tambah Kustom', 'Add Custom') }}</span>
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <label class="sr-only" for="pure-custom-name-input">
+                      {{ prefs.t('Nama instruksi kustom', 'Custom instruction name') }}
+                    </label>
+                    <input
+                      id="pure-custom-name-input"
+                      type="text"
+                      [value]="activeCustom.name"
+                      (change)="onRenameCustomProfile($event, activeCustom.id)"
+                      [placeholder]="prefs.t('Nama instruksi…', 'Instruction name…')"
+                      class="flex-1 max-w-[240px] bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-900"
+                    />
+                    <button
+                      type="button"
+                      (click)="store.deleteCustomInstructionProfile(activeCustom.id)"
+                      [attr.title]="
+                        prof.customProfiles.length > 1
+                          ? prefs.t('Hapus instruksi kustom ini', 'Delete this custom instruction')
+                          : prefs.t('Kosongkan teks', 'Clear text')
+                      "
+                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 text-xs text-rose-700"
+                    >
+                      <mat-icon class="!text-[14px] !w-[14px] !h-[14px]">
+                        {{ prof.customProfiles.length > 1 ? 'delete_outline' : 'backspace' }}
+                      </mat-icon>
+                      <span>
+                        {{
+                          prof.customProfiles.length > 1
+                            ? prefs.t('Hapus', 'Delete')
+                            : prefs.t('Kosongkan', 'Clear')
+                        }}
+                      </span>
+                    </button>
+                  </div>
+
+                  <textarea
+                    rows="3"
+                    [value]="activeCustom.text"
+                    (input)="onPureCustomTextInput($event)"
+                    [attr.aria-label]="prefs.t('Teks instruksi kustom murni tanpa preset', 'Pure custom instruction text without preset')"
+                    [placeholder]="
+                      prefs.t(
+                        'Tulis instruksi murni Anda di sini (tanpa injeksi preset apa pun)…',
+                        'Write your pure custom instructions here (no preset directives injected)…'
+                      )
+                    "
+                    class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 resize-y min-h-[72px]"
+                  ></textarea>
+                </div>
+              }
+
+              <!-- MODE 3: PRESET + INDEPENDENT PER-PRESET ADDENDUM -->
+              @if (prof.mode === 'preset') {
+                <div class="space-y-2.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-medium text-slate-600">{{ prefs.t('Preset:', 'Preset:') }}</span>
+                    @for (preset of store.presets(); track preset.id) {
+                      <button
+                        type="button"
+                        (click)="store.setPresetInstruction(preset.id)"
+                        class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition-colors"
+                        [class.bg-blue-800]="prof.presetId === preset.id"
+                        [class.text-white]="prof.presetId === preset.id"
+                        [class.border-blue-800]="prof.presetId === preset.id"
+                        [class.bg-white]="prof.presetId !== preset.id"
+                        [class.border-slate-200]="prof.presetId !== preset.id"
+                        [class.text-slate-700]="prof.presetId !== preset.id"
+                      >
+                        <span>{{ preset.shortLabel }}</span>
+                        @if (hasPresetAddon(preset.id)) {
+                          <span
+                            class="w-1.5 h-1.5 rounded-full"
+                            [class.bg-blue-200]="prof.presetId === preset.id"
+                            [class.bg-blue-700]="prof.presetId !== preset.id"
+                            [attr.title]="prefs.t('Memiliki catatan tambahan', 'Has saved addendum')"
+                          ></span>
+                        }
+                      </button>
+                    }
+                  </div>
+                  <div class="space-y-1">
+                    <label for="preset-addon-textarea" class="block text-[11px] font-medium text-slate-600">
+                      {{
+                        prefs.t(
+                          'Tambahan khusus untuk preset "' + activePresetShortLabel() + '" (tersimpan terpisah tiap preset):',
+                          'Optional addendum for "' + activePresetShortLabel() + '" (saved independently per preset):'
+                        )
+                      }}
+                    </label>
+                    <textarea
+                      id="preset-addon-textarea"
+                      rows="2"
+                      [value]="store.activePresetAddon()"
+                      (input)="onPresetAddonInput($event)"
+                      [placeholder]="
+                        prefs.t(
+                          'Tambahkan aturan gaya khusus hanya untuk preset ini…',
+                          'Add extra style rules specifically for this preset…'
+                        )
+                      "
+                      class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 resize-y min-h-[60px]"
+                    ></textarea>
+                  </div>
+                </div>
+              }
             </div>
           }
         </div>
@@ -716,6 +912,7 @@ interface StarterPrompt {
 export class ChatWorkspace implements OnDestroy {
   protected readonly store = inject(ZodiacStore);
   protected readonly prefs = inject(UiPrefs);
+  protected readonly pwa = inject(PwaManager);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly searchControl = new FormControl('', { nonNullable: true });
@@ -730,6 +927,12 @@ export class ChatWorkspace implements OnDestroy {
   private mediaRecorder: MediaRecorder | null = null;
   private audioChunks: Blob[] = [];
   private readonly chatTurnstileHost = viewChild<ElementRef<HTMLElement>>('chatTurnstileHost');
+
+  readonly instructionModes: { key: InstructionMode; idLabel: string; enLabel: string }[] = [
+    { key: 'off', idLabel: 'Mati (Off)', enLabel: 'Off' },
+    { key: 'custom_only', idLabel: 'Tanpa Preset', enLabel: 'No Preset' },
+    { key: 'preset', idLabel: 'Preset', enLabel: 'Preset' },
+  ];
 
   readonly sourceModes: { key: SourceMode; idLabel: string; enLabel: string }[] = [
     { key: 'korpus', idLabel: 'Pustaka Zodiak', enLabel: 'Zodiac Library' },
@@ -805,9 +1008,47 @@ export class ChatWorkspace implements OnDestroy {
     this.store.setGroundingProvider(val);
   }
 
-  onCustomInstructionInput(event: Event): void {
+  readonly activePresetShortLabel = computed(() => {
+    const pid = this.store.instructionProfile().presetId;
+    return this.store.presets().find((p) => p.id === pid)?.shortLabel ?? 'Dua Lensa';
+  });
+
+  readonly instructionBadgeHighlighted = computed(() => {
+    const prof = this.store.instructionProfile();
+    if (prof.mode === 'off') return false;
+    if (prof.mode === 'custom_only') return Boolean(this.store.activeCustomInstruction().text.trim());
+    return prof.presetId !== 'default' || Boolean(this.store.activePresetAddon().trim());
+  });
+
+  readonly instructionButtonLabel = computed(() => {
+    const prof = this.store.instructionProfile();
+    if (prof.mode === 'off') {
+      return this.prefs.t('Instruksi: Mati', 'Instructions: Off');
+    }
+    if (prof.mode === 'custom_only') {
+      const name = this.store.activeCustomInstruction().name;
+      return this.prefs.t(`Kustom: ${name}`, `Custom: ${name}`);
+    }
+    return this.prefs.t(`Instruksi: ${this.activePresetShortLabel()}`, `Preset: ${this.activePresetShortLabel()}`);
+  });
+
+  hasPresetAddon(presetId: string): boolean {
+    return Boolean((this.store.instructionProfile().presetAddons[presetId] ?? '').trim());
+  }
+
+  onPresetAddonInput(event: Event): void {
     const val = (event.target as HTMLTextAreaElement).value;
-    this.store.setCustomInstruction(val);
+    this.store.setActivePresetAddon(val);
+  }
+
+  onPureCustomTextInput(event: Event): void {
+    const val = (event.target as HTMLTextAreaElement).value;
+    this.store.updateActiveCustomInstructionText(val);
+  }
+
+  onRenameCustomProfile(event: Event, id: string): void {
+    const val = (event.target as HTMLInputElement).value;
+    this.store.renameCustomInstructionProfile(id, val);
   }
 
   quoteFullMessage(msg: ChatMessage): void {

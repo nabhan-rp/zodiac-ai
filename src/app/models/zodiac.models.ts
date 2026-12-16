@@ -5,9 +5,26 @@ export type ActiveSection = 'chat' | 'calculator' | 'atlas' | 'documents';
 export type SourceMode = 'korpus' | 'dokumen' | 'web' | 'murni';
 export type ReasoningMode = 'fast' | 'low' | 'high' | 'hard';
 export type GroundingProvider = 'google' | 'brave';
+export type InstructionMode = 'off' | 'custom_only' | 'preset';
 export type AccountQuotaTier = 'guest' | 'hash' | 'oidc';
 export type SyncStatus = 'synced' | 'syncing' | 'local_pending' | 'offline';
 export type StorageMode = 'd1' | 'local_only';
+
+export interface CustomInstructionEntry {
+  id: string;
+  name: string;
+  text: string;
+  updatedAt: number;
+}
+
+export interface UserInstructionProfile {
+  mode: InstructionMode;
+  presetId: string;
+  presetAddons: Record<string, string>;
+  customProfiles: CustomInstructionEntry[];
+  activeCustomId: string;
+  updatedAt: number;
+}
 
 export interface ZodiacSignProfile {
   index: number;
@@ -247,6 +264,7 @@ export interface ChatSession {
   modelId: string;
   reasoningMode: ReasoningMode;
   groundingProvider: GroundingProvider;
+  instructionMode: InstructionMode;
   presetInstructionId: string;
   customInstruction: string;
   personaId: string | null;

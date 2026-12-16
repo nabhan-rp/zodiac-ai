@@ -6,6 +6,7 @@ import {
   deletePersonaForOidc,
   findAnonAccountByHash,
   findCollabRoomByCodeOrId,
+  getInstructionProfileForOidc,
   kvDeleteKey,
   kvGetString,
   kvPutString,
@@ -18,6 +19,7 @@ import {
   readQuotaSnapshot,
   saveCollabRoom,
   syncThreadsForOwner,
+  upsertInstructionProfileForOidc,
   upsertPersonaForOidc,
 } from './d1-store';
 import {
@@ -38,6 +40,18 @@ import {
   PRESET_INSTRUCTIONS,
   resolveSmartModel,
 } from '../src/lib/ai-router';
+import {
+  normalizeInstructionMode,
+  resolveEffectiveInstructionForPrompt,
+} from '../src/lib/instruction-profile';
+import {
+  AI_CRAWLER_FULL_PATHS,
+  AI_CRAWLER_SUMMARY_PATHS,
+  buildLlmsFullText,
+  buildLlmsSummaryText,
+  buildRobotsTxt,
+  buildSitemapXml,
+} from '../src/lib/ai-crawler-docs';
 import {
   buildOAuthCookie,
   createPkcePair,
@@ -202,6 +216,50 @@ function buildFallbackFollowUps(sourceMode: string, lang: 'id' | 'en'): string[]
 export async function handleEdgeApiRequest(request: Request, env: EdgeEnv): Promise<Response | null> {
   const url = new URL(request.url);
   const path = stripBasePrefix(url.pathname);
+  const isSubpath = url.pathname === '/zodiak' || url.pathname.startsWith('/zodiak/');
+  const publicBase = `${url.origin}${isSubpath ? '/zodiak' : ''}`;
+
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const cleanPath = path.length > 1 ? path.replace(/\/+$/, '') : path;
+    if (AI_CRAWLER_SUMMARY_PATHS.has(cleanPath)) {
+      return new Response(buildLlmsSummaryText(publicBase), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+          'X-Robots-Tag': 'index, follow',
+        },
+      });
+    }
+    if (AI_CRAWLER_FULL_PATHS.has(cleanPath)) {
+      return new Response(buildLlmsFullText(publicBase), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+          'X-Robots-Tag': 'index, follow',
+        },
+      });
+    }
+    if (cleanPath === '/robots.txt') {
+      return new Response(buildRobotsTxt(publicBase), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    }
+    if (cleanPath === '/sitemap.xml') {
+      return new Response(buildSitemapXml(publicBase), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    }
+  }
 
   if (path === '/auth/callback' && request.method === 'GET') {
     return handleOidcCallback(request, env, url);
@@ -421,6 +479,24 @@ export async function handleEdgeApiRequest(request: Request, env: EdgeEnv): Prom
     return jsonRes({ ok: true });
   }
 
+  // Custom Instruction Profile Sync (OIDC logged-in accounts only; non-logged-in stays browser-local)
+  if (path === '/api/instructions/profile' && request.method === 'GET') {
+    if (!actor.oidcSession) {
+      return jsonRes({ error: 'Masuk dengan VZ Account untuk menyinkronkan instruksi khusus lintas perangkat.' }, 401);
+    }
+    const result = await getInstructionProfileForOidc(env, actor.oidcSession.sub);
+    return jsonRes(result);
+  }
+
+  if (path === '/api/instructions/profile' && request.method === 'PUT') {
+    if (!actor.oidcSession) {
+      return jsonRes({ error: 'Masuk dengan VZ Account untuk menyimpan instruksi khusus lintas perangkat.' }, 401);
+    }
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const saved = await upsertInstructionProfileForOidc(env, actor.oidcSession.sub, body['profile'] ?? body);
+    return jsonRes(saved);
+  }
+
   // POST /api/chat
   if (path === '/api/chat' && request.method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
@@ -458,8 +534,9 @@ export async function handleEdgeApiRequest(request: Request, env: EdgeEnv): Prom
     const reasoningMode = normalizeReasoningMode(body['reasoningMode']);
     const groundingProvider = normalizeGroundingProvider(body['groundingProvider']);
     const requestedModelId = String(body['modelId'] ?? 'auto');
+    const instructionMode = normalizeInstructionMode(body['instructionMode']);
     const presetId = String(body['presetInstructionId'] ?? 'default');
-    const customInstruction = String(body['customInstruction'] ?? '').trim().slice(0, 1500);
+    const customInstruction = String(body['customInstruction'] ?? '').trim().slice(0, 2000);
     const personaId = typeof body['personaId'] === 'string' ? body['personaId'] : null;
 
     const history = Array.isArray(body['history']) ? (body['history'] as MemoryTurnInput[]) : [];
@@ -506,7 +583,11 @@ export async function handleEdgeApiRequest(request: Request, env: EdgeEnv): Prom
       }
     }
 
-    const presetObj = PRESET_INSTRUCTIONS.find((p) => p.id === presetId);
+    const resolvedInstruction = resolveEffectiveInstructionForPrompt({
+      instructionMode,
+      presetInstructionId: presetId,
+      customInstruction,
+    });
     const lensDirective =
       lens === 'simbolis'
         ? 'Fokus Lensa Simbolis: dalami arketipe, dekan, rumah, planet, dan sinastri secara terstruktur.'
@@ -525,8 +606,7 @@ export async function handleEdgeApiRequest(request: Request, env: EdgeEnv): Prom
         : rag.systemInstructionBase,
       langDirective,
       sourceMode === 'korpus' ? lensDirective : '',
-      presetObj ? `Gaya Preset: ${presetObj.directive}` : '',
-      customInstruction ? `Instruksi Tambahan Pengguna:\n${customInstruction}` : '',
+      ...resolvedInstruction.systemBlocks,
       personaDirective,
       getReasoningPromptDirective(reasoningMode),
       memory.memoryDigest ? `### Memori Percakapan Teroptimasi:\n${memory.memoryDigest}` : '',

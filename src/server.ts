@@ -189,14 +189,18 @@ app.use((req, res, next) => {
   next();
 });
 
-// Bridge /api/*, /zodiak/api/*, and /auth/callback to Edge API handler
+// Bridge /api/*, /zodiak/api/*, /auth/callback, and SEO/AI-crawler endpoints to Edge API handler
+const SEO_CRAWLER_RE =
+  /^(\/zodiak)?\/(llms|llms\.txt|llms-full|llms-full\.txt|llms-ful\.txt|llvm|llvm\.txt|llvm-full|llvm-full\.txt|lllvm-full|robots\.txt|sitemap\.xml)\/?$/i;
+
 app.use(express.raw({ type: '*/*', limit: '15mb' }));
 app.use(async (req, res, next) => {
   const isApiOrCallback =
     req.path.startsWith('/api/') ||
     req.path.startsWith('/zodiak/api/') ||
     req.path === '/auth/callback' ||
-    req.path === '/zodiak/auth/callback';
+    req.path === '/zodiak/auth/callback' ||
+    SEO_CRAWLER_RE.test(req.path);
 
   if (!isApiOrCallback) {
     next();

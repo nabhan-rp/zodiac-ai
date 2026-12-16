@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS chat_threads (
   model_id TEXT NOT NULL DEFAULT 'auto',
   reasoning_mode TEXT NOT NULL DEFAULT 'fast',
   grounding_provider TEXT NOT NULL DEFAULT 'google',
+  instruction_mode TEXT NOT NULL DEFAULT 'preset',
   preset_instruction_id TEXT NOT NULL DEFAULT 'default',
   custom_instruction TEXT NOT NULL DEFAULT '',
   persona_id TEXT,
@@ -28,6 +29,16 @@ CREATE TABLE IF NOT EXISTS chat_threads (
 );
 
 CREATE INDEX IF NOT EXISTS idx_chat_threads_owner ON chat_threads(owner_key, deleted_at, pinned DESC, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS user_instruction_profiles (
+  owner_oidc_sub TEXT PRIMARY KEY,
+  mode TEXT NOT NULL DEFAULT 'preset',
+  preset_id TEXT NOT NULL DEFAULT 'default',
+  preset_addons_json TEXT NOT NULL DEFAULT '{}',
+  custom_profiles_json TEXT NOT NULL DEFAULT '[]',
+  active_custom_id TEXT NOT NULL DEFAULT 'custom-1',
+  updated_at INTEGER NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS chat_messages (
   id TEXT PRIMARY KEY,
