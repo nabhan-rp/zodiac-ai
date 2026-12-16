@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cakrawala Zodiak — Asisten AI &amp; Atlas Bahasa Zodiak</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Asisten AI berbasis pengetahuan zodiak dua lensa (simbolis & ilmiah) dengan kalkulator aspek 360°, essential dignity, ensiklopedia astrologi, dan analisis dokumen."
+    />
+    <meta property="og:title" content="Cakrawala Zodiak — Asisten AI & Atlas Bahasa Zodiak" />
+    <meta
+      property="og:description"
+      content="Asisten AI berbasis pengetahuan zodiak dua lensa (simbolis & ilmiah) dengan kalkulator aspek 360°, essential dignity, ensiklopedia astrologi, dan analisis dokumen."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('cakrawala_zodiak_theme_v1') || 'system';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (t === 'dark' || (t === 'system' && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          var l = localStorage.getItem('cakrawala_zodiak_lang_v1');
+          if (l === 'en' || l === 'id') {
+            document.documentElement.lang = l;
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  </head>
+  <body class="bg-[#F7F8FA] text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 antialiased selection:bg-blue-100 selection:text-blue-950 dark:selection:bg-blue-900/60 dark:selection:text-blue-100 transition-colors">
+    <app-root></app-root>
+  </body>
+</html>

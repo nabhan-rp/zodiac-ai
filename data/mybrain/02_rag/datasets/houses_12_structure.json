@@ -1,0 +1,204 @@
+{
+  "metadata": {
+    "schema_version": "1.0",
+    "domain": "western_astrology_12_houses",
+    "house_systems": [
+      {
+        "name": "Placidus",
+        "type": "Quadrant (time-division)",
+        "notes": "Paling luas digunakan di astrologi Barat modern; ukuran rumah bisa sangat timpang pada lintang geografis ekstrem."
+      },
+      {
+        "name": "Whole Sign",
+        "type": "Sign-based",
+        "notes": "Standar tradisi Helenistik dan Veda; setiap rumah tepat 30° dimulai dari tanda Ascendant; MC dapat jatuh di Rumah 9, 10, atau 11; stabil di semua lintang."
+      },
+      {
+        "name": "Equal House",
+        "type": "Degree-based",
+        "notes": "Membagi lingkaran menjadi 12 sektor tepat 30° mulai dari derajat eksak Ascendant."
+      },
+      {
+        "name": "Koch",
+        "type": "Quadrant (time-division)",
+        "notes": "Mirip Placidus dengan metode pembagian waktu berbeda."
+      }
+    ],
+    "hemispheres": {
+      "northern_1_to_6": "Orientasi personal, subjektif, internal",
+      "southern_7_to_12": "Orientasi publik, relasional, sosial",
+      "eastern_10_to_3": "Kemandirian dan inisiatif personal (sisi Ascendant)",
+      "western_4_to_9": "Orientasi relasi dan kerja sama dengan pihak lain (sisi Descendant)"
+    }
+  },
+  "houses": [
+    {
+      "number": 1,
+      "name": "Rumah Diri (Self)",
+      "category": "Angular",
+      "angle": "ASC (Ascendant)",
+      "natural_sign_mnemonic": "Aries",
+      "planetary_joy": "Merkurius",
+      "domains": [
+        "Identitas luar",
+        "Penampilan & vitalitas",
+        "Kesan pertama",
+        "Cara memulai sesuatu"
+      ]
+    },
+    {
+      "number": 2,
+      "name": "Rumah Nilai (Value)",
+      "category": "Succedent",
+      "angle": null,
+      "natural_sign_mnemonic": "Taurus",
+      "planetary_joy": null,
+      "domains": [
+        "Sumber daya & penghasilan",
+        "Kepemilikan materi",
+        "Harga diri (self-worth)",
+        "Pengelolaan uang"
+      ]
+    },
+    {
+      "number": 3,
+      "name": "Rumah Komunikasi",
+      "category": "Cadent",
+      "angle": null,
+      "natural_sign_mnemonic": "Gemini",
+      "planetary_joy": "Bulan",
+      "domains": [
+        "Komunikasi harian",
+        "Belajar & tulisan",
+        "Saudara kandung & lingkungan dekat",
+        "Perjalanan singkat"
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Rumah Akar & Keluarga",
+      "category": "Angular",
+      "angle": "IC (Imum Coeli)",
+      "natural_sign_mnemonic": "Cancer",
+      "planetary_joy": null,
+      "domains": [
+        "Rumah & kehidupan privat",
+        "Orang tua & leluhur",
+        "Fondasi rasa aman batin",
+        "Pola masa kecil"
+      ]
+    },
+    {
+      "number": 5,
+      "name": "Rumah Kreativitas & Kesenangan",
+      "category": "Succedent",
+      "angle": null,
+      "natural_sign_mnemonic": "Leo",
+      "planetary_joy": "Venus",
+      "domains": [
+        "Ekspresi kreatif & seni",
+        "Romansa & kencan",
+        "Permainan & hobi",
+        "Anak & risiko terukur"
+      ]
+    },
+    {
+      "number": 6,
+      "name": "Rumah Rutinitas & Layanan",
+      "category": "Cadent",
+      "angle": null,
+      "natural_sign_mnemonic": "Virgo",
+      "planetary_joy": "Mars",
+      "domains": [
+        "Pekerjaan harian & rekan kerja",
+        "Kebiasaan & kesehatan tubuh",
+        "Pelayanan praktis",
+        "Hewan peliharaan"
+      ]
+    },
+    {
+      "number": 7,
+      "name": "Rumah Kemitraan",
+      "category": "Angular",
+      "angle": "DSC (Descendant)",
+      "natural_sign_mnemonic": "Libra",
+      "planetary_joy": null,
+      "domains": [
+        "Pasangan hidup & pernikahan",
+        "Kemitraan bisnis & kontrak",
+        "Keadilan & relasi satu-lawan-satu",
+        "Cermin diri melalui orang lain"
+      ]
+    },
+    {
+      "number": 8,
+      "name": "Rumah Transformasi & Sumber Daya Bersama",
+      "category": "Succedent",
+      "angle": null,
+      "natural_sign_mnemonic": "Scorpio",
+      "planetary_joy": null,
+      "domains": [
+        "Keintiman mendalam & kepercayaan",
+        "Keuangan bersama, utang, warisan",
+        "Krisis, kehilangan, dan regenerasi",
+        "Dinamika kuasa"
+      ]
+    },
+    {
+      "number": 9,
+      "name": "Rumah Filsafat & Eksplorasi",
+      "category": "Cadent",
+      "angle": null,
+      "natural_sign_mnemonic": "Sagitarius",
+      "planetary_joy": "Matahari",
+      "domains": [
+        "Pendidikan tinggi & sistem keyakinan",
+        "Pencarian makna & etika",
+        "Perjalanan jauh & lintas budaya",
+        "Penerbitan gagasan"
+      ]
+    },
+    {
+      "number": 10,
+      "name": "Rumah Karier & Status Publik",
+      "category": "Angular",
+      "angle": "MC (Midheaven)",
+      "natural_sign_mnemonic": "Capricorn",
+      "planetary_joy": null,
+      "domains": [
+        "Reputasi publik & pencapaian",
+        "Panggilan karier & otoritas",
+        "Tanggung jawab sosial",
+        "Warisan karya"
+      ]
+    },
+    {
+      "number": 11,
+      "name": "Rumah Komunitas & Visi Masa Depan",
+      "category": "Succedent",
+      "angle": null,
+      "natural_sign_mnemonic": "Aquarius",
+      "planetary_joy": "Jupiter",
+      "domains": [
+        "Jejaring pertemanan & aliansi",
+        "Proyek kolektif & kemanusiaan",
+        "Harapan & visi jangka panjang",
+        "Dukungan kelompok"
+      ]
+    },
+    {
+      "number": 12,
+      "name": "Rumah Bawah Sadar & Kesunyian",
+      "category": "Cadent",
+      "angle": null,
+      "natural_sign_mnemonic": "Pisces",
+      "planetary_joy": "Saturnus",
+      "domains": [
+        "Introspeksi & ruang sunyi",
+        "Pola bawah sadar & pelarian",
+        "Hal tersembunyi & batasan",
+        "Spiritualitas & empati kolektif"
+      ]
+    }
+  ]
+}

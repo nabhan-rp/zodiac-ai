@@ -1,0 +1,174 @@
+<div class="min-h-screen flex flex-col bg-[#F7F8FA] text-slate-900">
+  <!-- Strict 3-Zone Top Bar Contract -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-6">
+      <!-- Zone 1: Single text element wordmark -->
+      <button
+        type="button"
+        (click)="navigateTo(navItems[0])"
+        class="font-display text-lg sm:text-xl font-semibold tracking-tight text-slate-950 whitespace-nowrap shrink-0 hover:text-blue-900 transition-colors focus-visible:outline-2 focus-visible:outline-blue-700 rounded"
+      >
+        Cakrawala Zodiak
+      </button>
+
+      <!-- Zone 2: 4 concise single-line text navigation links -->
+      <nav [attr.aria-label]="prefs.t('Navigasi utama', 'Main navigation')" class="hidden md:flex items-center gap-6 lg:gap-7">
+        @for (item of navItems; track item.key) {
+          <button
+            type="button"
+            (click)="navigateTo(item)"
+            [attr.aria-current]="store.activeSection() === item.key ? 'page' : null"
+            class="text-sm font-medium py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-700"
+            [class.border-blue-800]="store.activeSection() === item.key"
+            [class.text-slate-950]="store.activeSection() === item.key"
+            [class.border-transparent]="store.activeSection() !== item.key"
+            [class.text-slate-600]="store.activeSection() !== item.key"
+            [class.hover:text-slate-950]="store.activeSection() !== item.key"
+          >
+            {{ prefs.t(item.idLabel, item.enLabel) }}
+          </button>
+        }
+      </nav>
+
+      <!-- Zone 3: Compact Language + Theme Switcher + 1 Primary Action -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Bilingual Toggle (ID / EN) -->
+        <button
+          type="button"
+          (click)="prefs.toggleLang()"
+          [attr.aria-label]="prefs.t('Ganti bahasa ke English', 'Switch language to Indonesian')"
+          [attr.title]="prefs.t('Bahasa Indonesia (klik untuk EN)', 'English (click for ID)')"
+          class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-mono font-semibold text-slate-800 min-h-[38px] min-w-[40px] transition-colors whitespace-nowrap shrink-0"
+        >
+          {{ prefs.lang() === 'en' ? 'EN' : 'ID' }}
+        </button>
+
+        <!-- 3-Mode Theme Switcher (System / Light / Dark) -->
+        <div
+          class="hidden sm:inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-lg shrink-0"
+          role="radiogroup"
+          [attr.aria-label]="prefs.t('Pilih tema tampilan', 'Select appearance theme')"
+        >
+          @for (tm of themeModes; track tm.key) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="prefs.theme() === tm.key"
+              [attr.title]="prefs.t(tm.idLabel, tm.enLabel)"
+              [attr.aria-label]="prefs.t(tm.idLabel, tm.enLabel)"
+              (click)="prefs.setTheme(tm.key)"
+              class="p-1.5 rounded-md transition-colors flex items-center justify-center min-h-[32px] min-w-[32px]"
+              [class.bg-white]="prefs.theme() === tm.key"
+              [class.text-slate-950]="prefs.theme() === tm.key"
+              [class.shadow-xs]="prefs.theme() === tm.key"
+              [class.text-slate-500]="prefs.theme() !== tm.key"
+            >
+              <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">{{ tm.icon }}</mat-icon>
+            </button>
+          }
+        </div>
+
+        <!-- Mobile single-tap theme cycle -->
+        <button
+          type="button"
+          (click)="prefs.cycleTheme()"
+          [attr.aria-label]="themeTitle()"
+          [attr.title]="themeTitle()"
+          class="sm:hidden inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 min-h-[38px] min-w-[38px] shrink-0"
+        >
+          <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">{{ themeIcon() }}</mat-icon>
+        </button>
+
+        <!-- Primary Action -->
+        <button
+          type="button"
+          (click)="onNewChat()"
+          class="inline-flex items-center gap-1.5 bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-medium px-3 sm:px-4 py-2 rounded-lg min-h-[38px] sm:min-h-[40px] transition-colors whitespace-nowrap shrink-0"
+        >
+          <mat-icon class="!text-[17px] !w-[17px] !h-[17px]">add</mat-icon>
+          <span>{{ prefs.t('Obrolan Baru', 'New Chat') }}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile non-sticky navigation strip -->
+  <nav
+    [attr.aria-label]="prefs.t('Navigasi seluler', 'Mobile navigation')"
+    class="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1 overflow-x-auto"
+  >
+    @for (item of navItems; track item.key) {
+      <button
+        type="button"
+        (click)="navigateTo(item)"
+        [attr.aria-current]="store.activeSection() === item.key ? 'page' : null"
+        class="flex-1 text-center text-xs font-medium px-2.5 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+        [class.bg-blue-50]="store.activeSection() === item.key"
+        [class.text-blue-950]="store.activeSection() === item.key"
+        [class.font-semibold]="store.activeSection() === item.key"
+        [class.text-slate-600]="store.activeSection() !== item.key"
+      >
+        {{ prefs.t(item.idLabel, item.enLabel) }}
+      </button>
+    }
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+    @switch (store.activeSection()) {
+      @case ('chat') {
+        <app-chat-workspace />
+      }
+      @case ('calculator') {
+        <app-astrology-calculator />
+      }
+      @case ('atlas') {
+        <app-zodiac-atlas />
+      }
+      @case ('documents') {
+        <app-document-analyzer />
+      }
+    }
+  </main>
+
+  <!-- Quiet Editorial Footer with Public Live Changelog Trigger -->
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-500">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
+        <span>
+          {{ prefs.t('Cakrawala Zodiak · Bahasa Simbolik & Refleksi Rasional', 'Cakrawala Zodiak · Symbolic Language & Rational Reflection') }}
+        </span>
+        <button
+          type="button"
+          (click)="store.openChangelogModal()"
+          class="inline-flex items-center gap-1 font-medium text-blue-800 hover:underline whitespace-nowrap"
+        >
+          <mat-icon class="!text-[14px] !w-[14px] !h-[14px]">new_releases</mat-icon>
+          <span>{{ prefs.t('v2.0.0 · Catatan Rilis', "v2.0.0 · What's New") }}</span>
+        </button>
+      </div>
+      <span>
+        {{
+          prefs.t(
+            'Gunakan astrologi sebagai cermin refleksi, bukan penentu mutlak keputusan hidup.',
+            'Use astrology as a mirror for reflection, not an absolute determinant of life choices.'
+          )
+        }}
+      </span>
+    </div>
+  </footer>
+
+  <!-- Workspace Modals -->
+  @if (store.accessModalOpen()) {
+    <app-access-sync-modal />
+  }
+  @if (store.personaModalOpen()) {
+    <app-persona-studio-modal />
+  }
+  @if (store.collabModalOpen()) {
+    <app-collab-room-modal />
+  }
+  @if (store.changelogModalOpen()) {
+    <app-public-changelog-modal />
+  }
+</div>

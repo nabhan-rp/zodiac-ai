@@ -1,0 +1,51 @@
+[
+  {
+    "year": 1949,
+    "authors": "Bertram Forer",
+    "scope": "Efek Forer / Barnum (N=39 mahasiswa)",
+    "method": "Memberikan 13 kalimat astrologi generik yang identik sebagai 'profil personal'",
+    "finding": "Skor akurasi rata-rata 4,26 dari 5 meskipun teks identik untuk semua peserta."
+  },
+  {
+    "year": 1985,
+    "authors": "Shawn Carlson (Nature)",
+    "scope": "Uji double-blind peta kelahiran penuh (N=28 astrolog profesional)",
+    "method": "Mencocokkan natal chart dengan profil CPI (pilihan 1 dari 3, acak 33,3%)",
+    "finding": "Akurasi pilihan pertama 34% (±4,4%), setara peluang acak; di bawah estimasi astrolog (≥50%)."
+  },
+  {
+    "year": 2006,
+    "authors": "Hartmann, Reuter, & Nyborg",
+    "scope": "Populasi besar (N > 15.000)",
+    "method": "Uji korelasi tanggal lahir dengan kepribadian dan inteligensi umum",
+    "finding": "Tidak ditemukan korelasi bermakna antara tanggal lahir/zodiak dengan kepribadian maupun IQ."
+  },
+  {
+    "year": 2007,
+    "authors": "David Voas (University of Manchester)",
+    "scope": "Sensus 10 juta pasangan menikah di Inggris & Wales (144 pasangan zodiak)",
+    "method": "Analisis frekuensi pernikahan di seluruh 144 kombinasi Zodiak Matahari",
+    "finding": "Tidak ada pasangan zodiak yang menikah lebih sering melampaui peluang acak."
+  },
+  {
+    "year": 2022,
+    "authors": "Andersson, Persson, & Kajonius",
+    "scope": "Survei kepribadian & keyakinan astrologi (N=264)",
+    "method": "Regresi kepribadian, narsisisme, dan inteligensi terhadap keyakinan astrologi",
+    "finding": "Narsisisme menjadi prediktor positif terkuat (beta=0,29); inteligensi berkorelasi negatif (beta=-0,15)."
+  },
+  {
+    "year": 2024,
+    "authors": "Clearer Thinking (Spencer Greenberg dkk.)",
+    "scope": "Uji Zodiak Matahari (N=308) & Uji Natal Chart Penuh (N=152 astrolog)",
+    "method": "Prediksi 37 luaran hidup (Sun sign) + 12 soal pencocokan 5 opsi natal chart (acak 20%)",
+    "finding": "Sun sign memprediksi 0/37 luaran (Big Five 22/37). Astrolog menjawab benar rata-rata 2,49/12 (20,75%), tidak ada yang >5/12."
+  },
+  {
+    "year": 2024,
+    "authors": "Mohsen Joshanloo (Kyklos)",
+    "scope": "General Social Survey AS (N=12.791)",
+    "method": "Uji hubungan zodiak terhadap 8 indikator kesejahteraan subjektif",
+    "finding": "Tidak ditemukan hubungan kokoh antara tanda zodiak dengan satu pun indikator kesejahteraan."
+  }
+]

@@ -1,0 +1,569 @@
+{
+  "metadata": {
+    "schema_version": "1.0",
+    "domain": "western_astrology_planets_and_dignities",
+    "lilly_scoring": {
+      "domicile": 5,
+      "exaltation": 4,
+      "triplicity_sect_dependent": 3,
+      "egyptian_term_bound": 2,
+      "chaldean_face_decan": 1,
+      "detriment": -5,
+      "fall": -4,
+      "peregrine_no_dignity": -5
+    },
+    "note": "Skor essential dignity klasik (Ptolemaic/Lilly) berlaku untuk 7 benda langit tradisional; Uranus, Neptunus, dan Pluto memakai atribusi modern."
+  },
+  "planets": [
+    {
+      "name_id": "Matahari",
+      "name_en": "Sun",
+      "category": "Personal (Luminary)",
+      "approx_per_sign": "~30 hari",
+      "avg_daily_speed": "00°59'",
+      "retrograde_cycle": "Tidak pernah",
+      "psychological_domain": "Identitas inti, ego sadar, vitalitas, tujuan ekspresi diri",
+      "classical_dignity": {
+        "domicile": [
+          "Leo"
+        ],
+        "exaltation": {
+          "sign": "Aries",
+          "exact_degree": 19
+        },
+        "detriment": [
+          "Aquarius"
+        ],
+        "fall": "Libra",
+        "joy_house": 9
+      }
+    },
+    {
+      "name_id": "Bulan",
+      "name_en": "Moon",
+      "category": "Personal (Luminary)",
+      "approx_per_sign": "~2,5 hari",
+      "avg_daily_speed": "13°11'",
+      "retrograde_cycle": "Tidak pernah",
+      "psychological_domain": "Regulasi emosi, reaksi instingtif, kebutuhan rasa aman, gaya kelekatan",
+      "classical_dignity": {
+        "domicile": [
+          "Cancer"
+        ],
+        "exaltation": {
+          "sign": "Taurus",
+          "exact_degree": 3
+        },
+        "detriment": [
+          "Capricorn"
+        ],
+        "fall": "Scorpio",
+        "joy_house": 3
+      }
+    },
+    {
+      "name_id": "Merkurius",
+      "name_en": "Mercury",
+      "category": "Personal (Inner)",
+      "approx_per_sign": "14–30 hari",
+      "avg_daily_speed": "01°23'",
+      "retrograde_cycle": "20–24 hari (~3x per tahun)",
+      "max_elongation_from_sun_deg": 28,
+      "psychological_domain": "Pemrosesan kognitif, komunikasi, gaya belajar, asosiasi ide",
+      "classical_dignity": {
+        "domicile": [
+          "Gemini",
+          "Virgo"
+        ],
+        "exaltation": {
+          "sign": "Virgo",
+          "exact_degree": 15
+        },
+        "detriment": [
+          "Sagitarius",
+          "Pisces"
+        ],
+        "fall": "Pisces",
+        "joy_house": 1
+      }
+    },
+    {
+      "name_id": "Venus",
+      "name_en": "Venus",
+      "category": "Personal (Inner)",
+      "approx_per_sign": "23 hari – 2 bulan",
+      "avg_daily_speed": "01°12'",
+      "retrograde_cycle": "40–42 hari (tiap ~20 bulan)",
+      "max_elongation_from_sun_deg": 48,
+      "psychological_domain": "Nilai relasional, estetika, gaya mencintai, kenyamanan materi",
+      "classical_dignity": {
+        "domicile": [
+          "Taurus",
+          "Libra"
+        ],
+        "exaltation": {
+          "sign": "Pisces",
+          "exact_degree": 27
+        },
+        "detriment": [
+          "Scorpio",
+          "Aries"
+        ],
+        "fall": "Virgo",
+        "joy_house": 5
+      }
+    },
+    {
+      "name_id": "Mars",
+      "name_en": "Mars",
+      "category": "Personal (Inner)",
+      "approx_per_sign": "~6 minggu",
+      "avg_daily_speed": "00°31'",
+      "retrograde_cycle": "58–81 hari (tiap ~25 bulan)",
+      "psychological_domain": "Dorongan aksi, asertivitas, ambisi, manajemen konflik & batas diri",
+      "classical_dignity": {
+        "domicile": [
+          "Aries",
+          "Scorpio"
+        ],
+        "exaltation": {
+          "sign": "Capricorn",
+          "exact_degree": 28
+        },
+        "detriment": [
+          "Libra",
+          "Taurus"
+        ],
+        "fall": "Cancer",
+        "joy_house": 6
+      }
+    },
+    {
+      "name_id": "Jupiter",
+      "name_en": "Jupiter",
+      "category": "Social",
+      "approx_per_sign": "~12 bulan",
+      "avg_daily_speed": "00°05'",
+      "retrograde_cycle": "~4 bulan tiap tahun",
+      "psychological_domain": "Ekspansi, pencarian makna, filsafat, optimisme, pertumbuhan",
+      "classical_dignity": {
+        "domicile": [
+          "Sagitarius",
+          "Pisces"
+        ],
+        "exaltation": {
+          "sign": "Cancer",
+          "exact_degree": 15
+        },
+        "detriment": [
+          "Gemini",
+          "Virgo"
+        ],
+        "fall": "Capricorn",
+        "joy_house": 11
+      }
+    },
+    {
+      "name_id": "Saturnus",
+      "name_en": "Saturn",
+      "category": "Social",
+      "approx_per_sign": "~2,5 tahun",
+      "avg_daily_speed": "00°02'",
+      "retrograde_cycle": "~4,5 bulan tiap tahun",
+      "psychological_domain": "Struktur, disiplin, batasan, tanggung jawab, kedewasaan jangka panjang",
+      "classical_dignity": {
+        "domicile": [
+          "Capricorn",
+          "Aquarius"
+        ],
+        "exaltation": {
+          "sign": "Libra",
+          "exact_degree": 21
+        },
+        "detriment": [
+          "Cancer",
+          "Leo"
+        ],
+        "fall": "Aries",
+        "joy_house": 12
+      }
+    },
+    {
+      "name_id": "Uranus",
+      "name_en": "Uranus",
+      "category": "Outer (Transpersonal)",
+      "approx_per_sign": "~7 tahun",
+      "avg_daily_speed": "00°00'41\"",
+      "retrograde_cycle": "~5 bulan tiap tahun",
+      "psychological_domain": "Inovasi, perubahan mendadak, kebebasan, pembaruan kolektif",
+      "modern_attribution": {
+        "domicile": [
+          "Aquarius"
+        ],
+        "detriment": [
+          "Leo"
+        ]
+      }
+    },
+    {
+      "name_id": "Neptunus",
+      "name_en": "Neptune",
+      "category": "Outer (Transpersonal)",
+      "approx_per_sign": "~14 tahun",
+      "avg_daily_speed": "00°00'24\"",
+      "retrograde_cycle": "~5 bulan tiap tahun",
+      "psychological_domain": "Imajinasi, idealisme, spiritualitas, empati, kaburnya batas",
+      "modern_attribution": {
+        "domicile": [
+          "Pisces"
+        ],
+        "detriment": [
+          "Virgo"
+        ]
+      }
+    },
+    {
+      "name_id": "Pluto",
+      "name_en": "Pluto",
+      "category": "Outer (Transpersonal)",
+      "approx_per_sign": "14–32 tahun",
+      "avg_daily_speed": "00°00'15\"",
+      "retrograde_cycle": "~5 bulan tiap tahun",
+      "psychological_domain": "Transformasi mendalam, dinamika kuasa, krisis dan regenerasi psikis",
+      "modern_attribution": {
+        "domicile": [
+          "Scorpio"
+        ],
+        "detriment": [
+          "Taurus"
+        ]
+      }
+    }
+  ],
+  "egyptian_terms": {
+    "Aries": [
+      [
+        0,
+        6,
+        "Jupiter"
+      ],
+      [
+        6,
+        12,
+        "Venus"
+      ],
+      [
+        12,
+        20,
+        "Merkurius"
+      ],
+      [
+        20,
+        25,
+        "Mars"
+      ],
+      [
+        25,
+        30,
+        "Saturnus"
+      ]
+    ],
+    "Taurus": [
+      [
+        0,
+        8,
+        "Venus"
+      ],
+      [
+        8,
+        14,
+        "Merkurius"
+      ],
+      [
+        14,
+        22,
+        "Jupiter"
+      ],
+      [
+        22,
+        27,
+        "Saturnus"
+      ],
+      [
+        27,
+        30,
+        "Mars"
+      ]
+    ],
+    "Gemini": [
+      [
+        0,
+        6,
+        "Merkurius"
+      ],
+      [
+        6,
+        12,
+        "Jupiter"
+      ],
+      [
+        12,
+        17,
+        "Venus"
+      ],
+      [
+        17,
+        24,
+        "Mars"
+      ],
+      [
+        24,
+        30,
+        "Saturnus"
+      ]
+    ],
+    "Cancer": [
+      [
+        0,
+        7,
+        "Mars"
+      ],
+      [
+        7,
+        13,
+        "Venus"
+      ],
+      [
+        13,
+        19,
+        "Merkurius"
+      ],
+      [
+        19,
+        26,
+        "Jupiter"
+      ],
+      [
+        26,
+        30,
+        "Saturnus"
+      ]
+    ],
+    "Leo": [
+      [
+        0,
+        6,
+        "Jupiter"
+      ],
+      [
+        6,
+        11,
+        "Venus"
+      ],
+      [
+        11,
+        18,
+        "Saturnus"
+      ],
+      [
+        18,
+        24,
+        "Merkurius"
+      ],
+      [
+        24,
+        30,
+        "Mars"
+      ]
+    ],
+    "Virgo": [
+      [
+        0,
+        7,
+        "Merkurius"
+      ],
+      [
+        7,
+        17,
+        "Venus"
+      ],
+      [
+        17,
+        21,
+        "Jupiter"
+      ],
+      [
+        21,
+        28,
+        "Mars"
+      ],
+      [
+        28,
+        30,
+        "Saturnus"
+      ]
+    ],
+    "Libra": [
+      [
+        0,
+        6,
+        "Saturnus"
+      ],
+      [
+        6,
+        14,
+        "Merkurius"
+      ],
+      [
+        14,
+        21,
+        "Jupiter"
+      ],
+      [
+        21,
+        28,
+        "Venus"
+      ],
+      [
+        28,
+        30,
+        "Mars"
+      ]
+    ],
+    "Scorpio": [
+      [
+        0,
+        7,
+        "Mars"
+      ],
+      [
+        7,
+        11,
+        "Venus"
+      ],
+      [
+        11,
+        19,
+        "Merkurius"
+      ],
+      [
+        19,
+        24,
+        "Jupiter"
+      ],
+      [
+        24,
+        30,
+        "Saturnus"
+      ]
+    ],
+    "Sagitarius": [
+      [
+        0,
+        12,
+        "Jupiter"
+      ],
+      [
+        12,
+        17,
+        "Venus"
+      ],
+      [
+        17,
+        21,
+        "Merkurius"
+      ],
+      [
+        21,
+        26,
+        "Saturnus"
+      ],
+      [
+        26,
+        30,
+        "Mars"
+      ]
+    ],
+    "Capricorn": [
+      [
+        0,
+        7,
+        "Merkurius"
+      ],
+      [
+        7,
+        14,
+        "Jupiter"
+      ],
+      [
+        14,
+        22,
+        "Venus"
+      ],
+      [
+        22,
+        26,
+        "Saturnus"
+      ],
+      [
+        26,
+        30,
+        "Mars"
+      ]
+    ],
+    "Aquarius": [
+      [
+        0,
+        7,
+        "Merkurius"
+      ],
+      [
+        7,
+        13,
+        "Venus"
+      ],
+      [
+        13,
+        20,
+        "Jupiter"
+      ],
+      [
+        20,
+        25,
+        "Mars"
+      ],
+      [
+        25,
+        30,
+        "Saturnus"
+      ]
+    ],
+    "Pisces": [
+      [
+        0,
+        12,
+        "Venus"
+      ],
+      [
+        12,
+        16,
+        "Jupiter"
+      ],
+      [
+        16,
+        19,
+        "Merkurius"
+      ],
+      [
+        19,
+        28,
+        "Mars"
+      ],
+      [
+        28,
+        30,
+        "Saturnus"
+      ]
+    ]
+  }
+}

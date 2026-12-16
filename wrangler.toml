@@ -1,0 +1,55 @@
+name = "cakrawala-zodiak"
+main = "cloudflare/worker.ts"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Subpath route only — reuses wildcard *.nabhanrp.com AAAA 100:: without consuming custom_domain DNS records
+routes = [
+  { pattern = "ai.nabhanrp.com/zodiak*", zone_name = "nabhanrp.com" }
+]
+
+[assets]
+directory = "dist/app/browser"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/zodiak/api/*", "/auth/*", "/zodiak/auth/*"]
+
+[vars]
+APP_URL = "https://ai.nabhanrp.com/zodiak"
+OIDC_ISSUER = "https://accounts.vz.gay"
+OIDC_SCOPES = "openid profile email"
+TURNSTILE_SITE_KEY = "0x4AAAAAABk9t2x7S5vY3K2P"
+CF_AI_SEARCH_INDEX = ""
+UNUL_INFERENCE_URL = "https://ai.unul.dev/v1/chat/completions"
+UNUL_INFERENCE_MODEL = "unul-zodiac-default"
+
+# Hourly cleanup for 24h R2 temp uploads & 14-day soft-deleted recycle bin threads
+[triggers]
+crons = ["0 * * * *"]
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cakrawala-zodiak-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[[r2_buckets]]
+binding = "R2_TEMP"
+bucket_name = "cakrawala-zodiak-temp"
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "cakrawala-zodiak-vec"
+
+[[durable_objects.bindings]]
+name = "COLLAB_ROOM"
+class_name = "ZodiacCollabRoomDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ZodiacCollabRoomDO"]

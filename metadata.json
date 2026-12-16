@@ -1,0 +1,6 @@
+{
+  "name": "Cakrawala Zodiak",
+  "description": "Asisten AI berbasis pengetahuan zodiak dua lensa (simbolis & ilmiah) dengan kalkulator aspek 360°, essential dignity, ensiklopedia astrologi, dan analisis dokumen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

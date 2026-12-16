@@ -1,0 +1,158 @@
+{
+  "fileName": "mybrain_astrology_ai_pack.zip",
+  "packageKind": "standard-zip",
+  "mimeType": "application/zip",
+  "schemaVersion": null,
+  "docTitle": "mybrain_astrology_ai_pack",
+  "subdomain": null,
+  "sha256": "a3a646c631fabf2c77ae885c2a2c7308ea7cee5948420820fd7c230ec7e28a3b",
+  "contentSha256Verified": null,
+  "entries": [
+    {
+      "path": "mybrain/README.md",
+      "sizeBytes": 1846,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/astrology/01_geometri_360_dan_aspek.md",
+      "sizeBytes": 2696,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/astrology/02_peta_kelahiran_dekan_dan_cusp.md",
+      "sizeBytes": 2321,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/astrology/03_tropis_vs_sidereal_ayanamsa.md",
+      "sizeBytes": 1745,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/communications/gaya_komunikasi_dan_memori_12_zodiak.md",
+      "sizeBytes": 1472,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/custom_instructions/astrology_balanced_analyst.md",
+      "sizeBytes": 1541,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/ethos/sq/etika_penggunaan_zodiak.md",
+      "sizeBytes": 891,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/logos/iq/evaluasi_ilmiah_dan_bias_kognitif.md",
+      "sizeBytes": 2034,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/pathos/eq/refleksi_arketipal_dan_psikologi_koping.md",
+      "sizeBytes": 1263,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/persona/symbolic_rational_advisor.md",
+      "sizeBytes": 657,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/profesional/gaya_kerja_dan_kolaborasi_tim.md",
+      "sizeBytes": 1247,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/rag/datasets/scientific_studies_astrology.json",
+      "sizeBytes": 2410,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/rag/datasets/zodiac_12_signs.json",
+      "sizeBytes": 21701,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/rag/datasets/zodiac_aspects_144_matrix.csv",
+      "sizeBytes": 16674,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/relationships/matriks_dinamika_relasi_zodiak.md",
+      "sizeBytes": 2118,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/runtime/aspect_calculator.py",
+      "sizeBytes": 3942,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/skill/zodiac_aspect_calculator.md",
+      "sizeBytes": 713,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/AQUARIUS.md",
+      "sizeBytes": 3050,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/ARIES.md",
+      "sizeBytes": 3128,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/CANCER.md",
+      "sizeBytes": 3099,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/CAPRICORN.md",
+      "sizeBytes": 3081,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/GEMINI.md",
+      "sizeBytes": 3271,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/LEO.md",
+      "sizeBytes": 3083,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/LIBRA.md",
+      "sizeBytes": 3121,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/PISCES.md",
+      "sizeBytes": 3107,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/SAGITARIUS.md",
+      "sizeBytes": 3078,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/SCORPIO.md",
+      "sizeBytes": 3127,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/TAURUS.md",
+      "sizeBytes": 3155,
+      "isDirectory": false
+    },
+    {
+      "path": "mybrain/star_sign/VIRGO.md",
+      "sizeBytes": 3136,
+      "isDirectory": false
+    }
+  ],
+  "manifest": null
+}

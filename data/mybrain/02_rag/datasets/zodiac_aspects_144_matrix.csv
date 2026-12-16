@@ -1,0 +1,145 @@
+sign_a,element_a,modality_a,sign_b,element_b,modality_b,angle_deg,aspect,category,structural_pattern
+Aries,Api,Kardinal,Aries,Api,Kardinal,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Aries,Api,Kardinal,Taurus,Tanah,Tetap,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Aries,Api,Kardinal,Gemini,Udara,Mutable,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Aries,Api,Kardinal,Cancer,Air,Kardinal,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Aries,Api,Kardinal,Leo,Api,Tetap,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Aries,Api,Kardinal,Virgo,Tanah,Mutable,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Aries,Api,Kardinal,Libra,Udara,Kardinal,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Aries,Api,Kardinal,Scorpio,Air,Tetap,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Aries,Api,Kardinal,Sagitarius,Api,Mutable,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Aries,Api,Kardinal,Capricorn,Tanah,Kardinal,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Aries,Api,Kardinal,Aquarius,Udara,Tetap,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Aries,Api,Kardinal,Pisces,Air,Mutable,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Taurus,Tanah,Tetap,Aries,Api,Kardinal,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Taurus,Tanah,Tetap,Taurus,Tanah,Tetap,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Taurus,Tanah,Tetap,Gemini,Udara,Mutable,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Taurus,Tanah,Tetap,Cancer,Air,Kardinal,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Taurus,Tanah,Tetap,Leo,Api,Tetap,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Taurus,Tanah,Tetap,Virgo,Tanah,Mutable,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Taurus,Tanah,Tetap,Libra,Udara,Kardinal,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Taurus,Tanah,Tetap,Scorpio,Air,Tetap,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Taurus,Tanah,Tetap,Sagitarius,Api,Mutable,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Taurus,Tanah,Tetap,Capricorn,Tanah,Kardinal,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Taurus,Tanah,Tetap,Aquarius,Udara,Tetap,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Taurus,Tanah,Tetap,Pisces,Air,Mutable,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Gemini,Udara,Mutable,Aries,Api,Kardinal,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Gemini,Udara,Mutable,Taurus,Tanah,Tetap,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Gemini,Udara,Mutable,Gemini,Udara,Mutable,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Gemini,Udara,Mutable,Cancer,Air,Kardinal,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Gemini,Udara,Mutable,Leo,Api,Tetap,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Gemini,Udara,Mutable,Virgo,Tanah,Mutable,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Gemini,Udara,Mutable,Libra,Udara,Kardinal,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Gemini,Udara,Mutable,Scorpio,Air,Tetap,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Gemini,Udara,Mutable,Sagitarius,Api,Mutable,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Gemini,Udara,Mutable,Capricorn,Tanah,Kardinal,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Gemini,Udara,Mutable,Aquarius,Udara,Tetap,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Gemini,Udara,Mutable,Pisces,Air,Mutable,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Cancer,Air,Kardinal,Aries,Api,Kardinal,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Cancer,Air,Kardinal,Taurus,Tanah,Tetap,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Cancer,Air,Kardinal,Gemini,Udara,Mutable,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Cancer,Air,Kardinal,Cancer,Air,Kardinal,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Cancer,Air,Kardinal,Leo,Api,Tetap,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Cancer,Air,Kardinal,Virgo,Tanah,Mutable,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Cancer,Air,Kardinal,Libra,Udara,Kardinal,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Cancer,Air,Kardinal,Scorpio,Air,Tetap,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Cancer,Air,Kardinal,Sagitarius,Api,Mutable,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Cancer,Air,Kardinal,Capricorn,Tanah,Kardinal,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Cancer,Air,Kardinal,Aquarius,Udara,Tetap,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Cancer,Air,Kardinal,Pisces,Air,Mutable,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Leo,Api,Tetap,Aries,Api,Kardinal,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Leo,Api,Tetap,Taurus,Tanah,Tetap,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Leo,Api,Tetap,Gemini,Udara,Mutable,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Leo,Api,Tetap,Cancer,Air,Kardinal,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Leo,Api,Tetap,Leo,Api,Tetap,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Leo,Api,Tetap,Virgo,Tanah,Mutable,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Leo,Api,Tetap,Libra,Udara,Kardinal,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Leo,Api,Tetap,Scorpio,Air,Tetap,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Leo,Api,Tetap,Sagitarius,Api,Mutable,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Leo,Api,Tetap,Capricorn,Tanah,Kardinal,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Leo,Api,Tetap,Aquarius,Udara,Tetap,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Leo,Api,Tetap,Pisces,Air,Mutable,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Virgo,Tanah,Mutable,Aries,Api,Kardinal,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Virgo,Tanah,Mutable,Taurus,Tanah,Tetap,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Virgo,Tanah,Mutable,Gemini,Udara,Mutable,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Virgo,Tanah,Mutable,Cancer,Air,Kardinal,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Virgo,Tanah,Mutable,Leo,Api,Tetap,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Virgo,Tanah,Mutable,Virgo,Tanah,Mutable,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Virgo,Tanah,Mutable,Libra,Udara,Kardinal,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Virgo,Tanah,Mutable,Scorpio,Air,Tetap,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Virgo,Tanah,Mutable,Sagitarius,Api,Mutable,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Virgo,Tanah,Mutable,Capricorn,Tanah,Kardinal,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Virgo,Tanah,Mutable,Aquarius,Udara,Tetap,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Virgo,Tanah,Mutable,Pisces,Air,Mutable,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Libra,Udara,Kardinal,Aries,Api,Kardinal,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Libra,Udara,Kardinal,Taurus,Tanah,Tetap,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Libra,Udara,Kardinal,Gemini,Udara,Mutable,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Libra,Udara,Kardinal,Cancer,Air,Kardinal,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Libra,Udara,Kardinal,Leo,Api,Tetap,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Libra,Udara,Kardinal,Virgo,Tanah,Mutable,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Libra,Udara,Kardinal,Libra,Udara,Kardinal,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Libra,Udara,Kardinal,Scorpio,Air,Tetap,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Libra,Udara,Kardinal,Sagitarius,Api,Mutable,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Libra,Udara,Kardinal,Capricorn,Tanah,Kardinal,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Libra,Udara,Kardinal,Aquarius,Udara,Tetap,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Libra,Udara,Kardinal,Pisces,Air,Mutable,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Scorpio,Air,Tetap,Aries,Api,Kardinal,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Scorpio,Air,Tetap,Taurus,Tanah,Tetap,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Scorpio,Air,Tetap,Gemini,Udara,Mutable,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Scorpio,Air,Tetap,Cancer,Air,Kardinal,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Scorpio,Air,Tetap,Leo,Api,Tetap,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Scorpio,Air,Tetap,Virgo,Tanah,Mutable,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Scorpio,Air,Tetap,Libra,Udara,Kardinal,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Scorpio,Air,Tetap,Scorpio,Air,Tetap,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Scorpio,Air,Tetap,Sagitarius,Api,Mutable,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Scorpio,Air,Tetap,Capricorn,Tanah,Kardinal,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Scorpio,Air,Tetap,Aquarius,Udara,Tetap,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Scorpio,Air,Tetap,Pisces,Air,Mutable,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Sagitarius,Api,Mutable,Aries,Api,Kardinal,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Sagitarius,Api,Mutable,Taurus,Tanah,Tetap,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Sagitarius,Api,Mutable,Gemini,Udara,Mutable,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Sagitarius,Api,Mutable,Cancer,Air,Kardinal,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Sagitarius,Api,Mutable,Leo,Api,Tetap,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Sagitarius,Api,Mutable,Virgo,Tanah,Mutable,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Sagitarius,Api,Mutable,Libra,Udara,Kardinal,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Sagitarius,Api,Mutable,Scorpio,Air,Tetap,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Sagitarius,Api,Mutable,Sagitarius,Api,Mutable,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Sagitarius,Api,Mutable,Capricorn,Tanah,Kardinal,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Sagitarius,Api,Mutable,Aquarius,Udara,Tetap,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Sagitarius,Api,Mutable,Pisces,Air,Mutable,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Capricorn,Tanah,Kardinal,Aries,Api,Kardinal,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Capricorn,Tanah,Kardinal,Taurus,Tanah,Tetap,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Capricorn,Tanah,Kardinal,Gemini,Udara,Mutable,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Capricorn,Tanah,Kardinal,Cancer,Air,Kardinal,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Capricorn,Tanah,Kardinal,Leo,Api,Tetap,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Capricorn,Tanah,Kardinal,Virgo,Tanah,Mutable,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Capricorn,Tanah,Kardinal,Libra,Udara,Kardinal,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Capricorn,Tanah,Kardinal,Scorpio,Air,Tetap,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Capricorn,Tanah,Kardinal,Sagitarius,Api,Mutable,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Capricorn,Tanah,Kardinal,Capricorn,Tanah,Kardinal,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Capricorn,Tanah,Kardinal,Aquarius,Udara,Tetap,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Capricorn,Tanah,Kardinal,Pisces,Air,Mutable,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Aquarius,Udara,Tetap,Aries,Api,Kardinal,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Aquarius,Udara,Tetap,Taurus,Tanah,Tetap,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Aquarius,Udara,Tetap,Gemini,Udara,Mutable,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Aquarius,Udara,Tetap,Cancer,Air,Kardinal,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Aquarius,Udara,Tetap,Leo,Api,Tetap,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Aquarius,Udara,Tetap,Virgo,Tanah,Mutable,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Aquarius,Udara,Tetap,Libra,Udara,Kardinal,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Aquarius,Udara,Tetap,Scorpio,Air,Tetap,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Aquarius,Udara,Tetap,Sagitarius,Api,Mutable,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Aquarius,Udara,Tetap,Capricorn,Tanah,Kardinal,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Aquarius,Udara,Tetap,Aquarius,Udara,Tetap,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"
+Aquarius,Udara,Tetap,Pisces,Air,Mutable,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Pisces,Air,Mutable,Aries,Api,Kardinal,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Pisces,Air,Mutable,Taurus,Tanah,Tetap,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Pisces,Air,Mutable,Gemini,Udara,Mutable,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Pisces,Air,Mutable,Cancer,Air,Kardinal,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Pisces,Air,Mutable,Leo,Api,Tetap,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Pisces,Air,Mutable,Virgo,Tanah,Mutable,180,Opposition,Polaritas Dua Kutub,"Modalitas & Polaritas sama, Elemen berbeda"
+Pisces,Air,Mutable,Libra,Udara,Kardinal,150,Quincunx,Titik Buta / Penyesuaian,Tidak ada kesamaan elemen/modalitas/polaritas
+Pisces,Air,Mutable,Scorpio,Air,Tetap,120,Trine,Harmoni Alami,"Elemen & Polaritas sama, Modalitas berbeda"
+Pisces,Air,Mutable,Sagitarius,Api,Mutable,90,Square,Ketegangan Dinamis,"Modalitas sama, Elemen & Polaritas berbeda"
+Pisces,Air,Mutable,Capricorn,Tanah,Kardinal,60,Sextile,Harmoni Kooperatif,Polaritas sama (Api–Udara atau Tanah–Air)
+Pisces,Air,Mutable,Aquarius,Udara,Tetap,30,Semi-sextile,Titik Buta,Tidak ada kesamaan elemen/modalitas/polaritas
+Pisces,Air,Mutable,Pisces,Air,Mutable,0,Conjunction,Fusi,"Elemen, Modalitas, & Polaritas sama"

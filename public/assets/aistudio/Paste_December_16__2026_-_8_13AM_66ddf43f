@@ -1,0 +1,1332 @@
+Oke, kita rapikan `mybrain/` langsung ke **arsitektur 4 layer** sekaligus menambahkan **12 file pelengkap khusus domain zodiak** (sehingga total koleksi zodiakmu naik dari 29 file menjadi **41 file** yang saling terhubung untuk RAG dan *AI Agent*).
+
+## Ringkasan 12 File Pelengkap Zodiak yang Ditambahkan
+
+Seluruh file pelengkap ini memperluas basis pengetahuan dari Zodiak Matahari ke mekanika peta kelahiran penuh dan komputasi *tool-calling*:
+
+* **12 Rumah Astrologi & Sistem *House* (`04_12_rumah_astrologi_dan_sistem_house.md`):** Membedakan fungsi tanda (*cara*), planet (*energi*), dan rumah (*arena hidup*), memetakan empat sudut utama (*Ascendant*, *Imum Coeli*, *Descendant*, *Midheaven*), klasifikasi *Angular/Succedent/Cadent*, hemisfer peta, rumah *planetary joy*, serta perbandingan sistem *Placidus*, *Whole Sign*, *Equal House*, dan *Koch*.
+
+
+* **10 Planet & *Essential Dignities* (`05_planet_dan_esensial_dignity.md`):** Merinci kecepatan transit harian dan siklus *retrograde* sepuluh benda langit beserta sistem penilaian klasik *Domicile* (+5), *Exaltation* (+4) lengkap dengan derajat eksaknya, *Triplicity* (+3), *Egyptian Terms/Bounds* (+2), *Face/Decan* (+1), *Detriment* (-5), *Fall* (-4), dan *Peregrine* (-5), serta catatan interpretatif bahwa planet *debilitated* bukan berarti lemah atau buruk.
+
+
+* **36 Dekan Kasdim vs. Triplisitas (`06_36_dekan_kasdim_dan_triplisitas.md`):** Membandingkan dua sistem pembagian 10° per zodiak—urutan planet Kasdim (*Chaldean Faces*) dari tradisi Helenistik/abad pertengahan versus sistem Triplisitas elemen modern—serta perbedaannya dengan *Drekkana* (D3) Veda yang bergeser akibat *Ayanamsa*.
+
+
+* **Gerak *Retrograde* Astronomi vs. Astrologi (`07_gerak_retrograde_astronomi_vs_astrologi.md`):** Menjelaskan mekanika ilusi garis pandang (*apparent retrograde motion*) saat Bumi menyalip planet luar di sekitar oposisi maupun saat Merkurius dan Venus melintas dekat konjungsi inferior, lengkap dengan rumus periode sinodik $1/S = |1/E - 1/P|$, perbandingan model geosentris-heliosentris, dan perbedaan makna simbolis versus ketiadaan efek kausal ilmiah.
+
+
+* **Sinastri Peta Kelahiran Penuh (`sinastri_dan_kompatibilitas_peta_penuh.md`):** Menguraikan teknik perbandingan dua peta (*bi-wheel* antar-aspek dan *house overlay*), peran *Sun/Moon*, *Venus/Mars*, *Saturnus*, sumbu *Ascendant–Descendant*, *Nodes*, *Chiron*, dan *Juno*, metode *Inner Script* sebelum membandingkan pasangan, serta batasan etis dan konteks empiris studi sensus pernikahan.
+
+
+* **3 Dataset RAG Terstruktur (`planets_dignities_and_speeds.json`, `houses_12_structure.json`, `decans_36_lookup.csv`):** Aset siap indeks untuk pencarian presisi oleh *vector store*, SQLite, atau *function calling*.
+
+
+* **SOP Penalaran, Skill, & Runtime Baru (`sop_analisis_zodiak_dua_lensa.md`, `essential_dignity_scorer.md`, `dignity_and_decan_lookup.py`, dan `README.md`):** Memberi alur kerja dua lensa (simbolis + ilmiah) bagi AI serta skrip Python tanpa dependensi untuk menghitung skor *essential dignity*, *Egyptian terms*, *Chaldean face*, dekan triplisitas, dan konversi Tropis ke Sidereal Lahiri secara otomatis.
+
+
+
+| Layer | Path File Baru | Jenis | Fungsi untuk AI / RAG |
+| --- | --- | --- | --- |
+| Root | `README.md` | Manifest | Peta arsitektur 4 layer & aturan pemuatan konteks AI |
+| `01_knowledge` | `astrology/04_12_rumah_astrologi_dan_sistem_house.md` | Markdown | Referensi 12 rumah, 4 sudut, *planetary joys*, & sistem *house* |
+| `01_knowledge` | `astrology/05_planet_dan_esensial_dignity.md` | Markdown | Kecepatan 10 planet & sistem skor *essential/accidental dignity* |
+| `01_knowledge` | `astrology/06_36_dekan_kasdim_dan_triplisitas.md` | Markdown | Referensi 36 dekan (*Chaldean Faces* vs. Triplisitas vs. *Drekkana*) |
+| `01_knowledge` | `astrology/07_gerak_retrograde_astronomi_vs_astrologi.md` | Markdown | Mekanika astronomis *apparent retrograde* & pemaknaan kritis |
+| `01_knowledge` | `relationships/sinastri_dan_kompatibilitas_peta_penuh.md` | Markdown | Kerangka analisis *synastry*, *Inner Script*, & batasan etis |
+| `02_rag` | `datasets/planets_dignities_and_speeds.json` | JSON | Data terstruktur 10 planet, kecepatan, & tabel *dignities/terms* |
+| `02_rag` | `datasets/houses_12_structure.json` | JSON | Data terstruktur 12 rumah, hemisfer, sudut, & *planetary joy* |
+| `02_rag` | `datasets/decans_36_lookup.csv` | CSV | Tabel 36 baris sub-penguasa dekan (Triplisitas + Kasdim) |
+| `03_capabilities` | `problem_solving/sop_analisis_zodiak_dua_lensa.md` | Markdown | SOP 5 langkah penalaran AI untuk menjawab pertanyaan zodiak |
+| `03_capabilities` | `skills/essential_dignity_scorer.md` | Markdown | Spesifikasi *skill* & skema input/output untuk *tool-calling* |
+| `03_capabilities` | `runtime/dignity_and_decan_lookup.py` | Python | Skrip CLI/modul hitung *dignity*, *term*, dekan, & Ayanamsa |
+
+---
+
+## Struktur Akhir `mybrain/` (4 Layer — 41 File Zodiak)
+
+mybrain/
+├── README.md                                              [BARU]
+├── 00_system/
+│   ├── custom_instructions/
+│   │   └── astrology_balanced_analyst.md                  [MIGRASI]
+│   ├── persona/
+│   │   └── symbolic_rational_advisor.md                   [MIGRASI]
+│   └── guardrails/
+│       ├── ethos/{eq, iq, sq/etika_penggunaan_zodiak.md}  [MIGRASI]
+│       ├── logos/{eq, iq/evaluasi_ilmiah_dan_bias_kognitif.md, sq} [MIGRASI]
+│       └── pathos/{eq/refleksi_arketipal_dan_psikologi_koping.md, iq, sq} [MIGRASI]
+├── 01_knowledge/
+│   ├── astrology/
+│   │   ├── 01_geometri_360_dan_aspek.md                   [MIGRASI]
+│   │   ├── 02_peta_kelahiran_dekan_dan_cusp.md            [MIGRASI]
+│   │   ├── 03_tropis_vs_sidereal_ayanamsa.md              [MIGRASI]
+│   │   ├── 04_12_rumah_astrologi_dan_sistem_house.md      [BARU]
+│   │   ├── 05_planet_dan_esensial_dignity.md              [BARU]
+│   │   ├── 06_36_dekan_kasdim_dan_triplisitas.md          [BARU]
+│   │   ├── 07_gerak_retrograde_astronomi_vs_astrologi.md  [BARU]
+│   │   └── signs/
+│   │       └── ARIES.md ... PISCES.md (12 file)           [MIGRASI]
+│   ├── communications/
+│   │   └── gaya_komunikasi_dan_memori_12_zodiak.md        [MIGRASI]
+│   ├── relationships/
+│   │   ├── matriks_dinamika_relasi_zodiak.md              [MIGRASI]
+│   │   └── sinastri_dan_kompatibilitas_peta_penuh.md      [BARU]
+│   ├── profesional/
+│   │   └── gaya_kerja_dan_kolaborasi_tim.md               [MIGRASI]
+│   └── culture_knowledge/                                 [MIGRASI - siap diisi nanti]
+│       ├── shio/
+│       └── weton/
+├── 02_rag/
+│   ├── databases/                                         [MIGRASI]
+│   └── datasets/
+│       ├── zodiac_12_signs.json                           [MIGRASI]
+│       ├── zodiac_aspects_144_matrix.csv                  [MIGRASI]
+│       ├── scientific_studies_astrology.json              [MIGRASI]
+│       ├── planets_dignities_and_speeds.json              [BARU]
+│       ├── houses_12_structure.json                       [BARU]
+│       └── decans_36_lookup.csv                           [BARU]
+└── 03_capabilities/
+├── models/                                            [MIGRASI]
+├── problem_solving/
+│   └── sop_analisis_zodiak_dua_lensa.md               [BARU]
+├── skills/
+│   ├── zodiac_aspect_calculator.md                    [MIGRASI]
+│   └── essential_dignity_scorer.md                    [BARU]
+└── runtime/
+├── aspect_calculator.py                           [MIGRASI]
+└── dignity_and_decan_lookup.py                    [BARU]
+
+---
+
+## Skrip Otomatis Migrasi + Generator 12 File Pelengkap (`setup_mybrain_4layer.py`)
+
+Simpan skrip Python di bawah ini sebagai `setup_mybrain_4layer.py` di direktori `/media/nabhanrp/ARCH_MAIN/home/nabhanrp/playground/`. Skrip ini tidak membutuhkan pustaka eksternal, aman dijalankan berulang kali (*idempotent*), bisa langsung mengekstrak ZIP lama lewat argumen `--zip`, memindahkan 29 file lama tanpa menghapus catatan pribadimu (hanya membersihkan folder lama yang sudah benar-benar kosong), dan langsung membuat seluruh 12 file pelengkap di atas.
+
+```python
+#!/usr/bin/env python3
+"""
+Migrasi struktur mybrain/ ke arsitektur 4-layer sekaligus menghasilkan
+12 file pelengkap domain zodiak (Markdown ber-YAML frontmatter, JSON, CSV,
+SOP, Skill, dan Runtime Python).
+
+Penggunaan:
+  # Jika ZIP lama sudah diekstrak ke ./mybrain:
+  python3 setup_mybrain_4layer.py --base /media/nabhanrp/ARCH_MAIN/home/nabhanrp/playground
+
+  # Jika ingin langsung ekstrak ZIP lama lalu migrasi + tambah 12 file baru:
+  python3 setup_mybrain_4layer.py \
+    --base /media/nabhanrp/ARCH_MAIN/home/nabhanrp/playground \
+    --zip /path/ke/mybrain_astrology_ai_pack.zip
+"""
+
+import argparse
+import csv
+import json
+import shutil
+import zipfile
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# 1. DATA TERSTRUKTUR TERVERIFIKASI
+# ---------------------------------------------------------------------------
+
+SIGNS_META = [
+    ("Aries", "Api", "Kardinal", "Mars", "Mars"),
+    ("Taurus", "Tanah", "Tetap", "Venus", "Venus"),
+    ("Gemini", "Udara", "Mutable", "Merkurius", "Merkurius"),
+    ("Cancer", "Air", "Kardinal", "Bulan", "Bulan"),
+    ("Leo", "Api", "Tetap", "Matahari", "Matahari"),
+    ("Virgo", "Tanah", "Mutable", "Merkurius", "Merkurius"),
+    ("Libra", "Udara", "Kardinal", "Venus", "Venus"),
+    ("Scorpio", "Air", "Tetap", "Mars", "Pluto"),
+    ("Sagitarius", "Api", "Mutable", "Jupiter", "Jupiter"),
+    ("Capricorn", "Tanah", "Kardinal", "Saturnus", "Saturnus"),
+    ("Aquarius", "Udara", "Tetap", "Saturnus", "Uranus"),
+    ("Pisces", "Air", "Mutable", "Jupiter", "Neptunus"),
+]
+
+BY_ELEMENT_MODERN = {
+    "Api": [("Aries", "Mars"), ("Leo", "Matahari"), ("Sagitarius", "Jupiter")],
+    "Tanah": [("Taurus", "Venus"), ("Virgo", "Merkurius"), ("Capricorn", "Saturnus")],
+    "Udara": [("Gemini", "Merkurius"), ("Libra", "Venus"), ("Aquarius", "Uranus")],
+    "Air": [("Cancer", "Bulan"), ("Scorpio", "Pluto"), ("Pisces", "Neptunus")],
+}
+
+CHALDEAN_ORDER = [
+    "Mars",
+    "Matahari",
+    "Venus",
+    "Merkurius",
+    "Bulan",
+    "Saturnus",
+    "Jupiter",
+]
+
+EGYPTIAN_TERMS = {
+    "Aries": [[0, 6, "Jupiter"], [6, 12, "Venus"], [12, 20, "Merkurius"], [20, 25, "Mars"], [25, 30, "Saturnus"]],
+    "Taurus": [[0, 8, "Venus"], [8, 14, "Merkurius"], [14, 22, "Jupiter"], [22, 27, "Saturnus"], [27, 30, "Mars"]],
+    "Gemini": [[0, 6, "Merkurius"], [6, 12, "Jupiter"], [12, 17, "Venus"], [17, 24, "Mars"], [24, 30, "Saturnus"]],
+    "Cancer": [[0, 7, "Mars"], [7, 13, "Venus"], [13, 19, "Merkurius"], [19, 26, "Jupiter"], [26, 30, "Saturnus"]],
+    "Leo": [[0, 6, "Jupiter"], [6, 11, "Venus"], [11, 18, "Saturnus"], [18, 24, "Merkurius"], [24, 30, "Mars"]],
+    "Virgo": [[0, 7, "Merkurius"], [7, 17, "Venus"], [17, 21, "Jupiter"], [21, 28, "Mars"], [28, 30, "Saturnus"]],
+    "Libra": [[0, 6, "Saturnus"], [6, 14, "Merkurius"], [14, 21, "Jupiter"], [21, 28, "Venus"], [28, 30, "Mars"]],
+    "Scorpio": [[0, 7, "Mars"], [7, 11, "Venus"], [11, 19, "Merkurius"], [19, 24, "Jupiter"], [24, 30, "Saturnus"]],
+    "Sagitarius": [[0, 12, "Jupiter"], [12, 17, "Venus"], [17, 21, "Merkurius"], [21, 26, "Saturnus"], [26, 30, "Mars"]],
+    "Capricorn": [[0, 7, "Merkurius"], [7, 14, "Jupiter"], [14, 22, "Venus"], [22, 26, "Saturnus"], [26, 30, "Mars"]],
+    "Aquarius": [[0, 7, "Merkurius"], [7, 13, "Venus"], [13, 20, "Jupiter"], [20, 25, "Mars"], [25, 30, "Saturnus"]],
+    "Pisces": [[0, 12, "Venus"], [12, 16, "Jupiter"], [16, 19, "Merkurius"], [19, 28, "Mars"], [28, 30, "Saturnus"]],
+}
+
+PLANETS_DATASET = {
+    "metadata": {
+        "schema_version": "1.0",
+        "domain": "western_astrology_planets_and_dignities",
+        "lilly_scoring": {
+            "domicile": 5,
+            "exaltation": 4,
+            "triplicity_sect_dependent": 3,
+            "egyptian_term_bound": 2,
+            "chaldean_face_decan": 1,
+            "detriment": -5,
+            "fall": -4,
+            "peregrine_no_dignity": -5,
+        },
+        "note": "Skor essential dignity klasik (Ptolemaic/Lilly) berlaku untuk 7 benda langit tradisional; Uranus, Neptunus, dan Pluto memakai atribusi modern."
+    },
+    "planets": [
+        {
+            "name_id": "Matahari",
+            "name_en": "Sun",
+            "category": "Personal (Luminary)",
+            "approx_per_sign": "~30 hari",
+            "avg_daily_speed": "00°59'",
+            "retrograde_cycle": "Tidak pernah",
+            "psychological_domain": "Identitas inti, ego sadar, vitalitas, tujuan ekspresi diri",
+            "classical_dignity": {
+                "domicile": ["Leo"],
+                "exaltation": {"sign": "Aries", "exact_degree": 19},
+                "detriment": ["Aquarius"],
+                "fall": "Libra",
+                "joy_house": 9
+            }
+        },
+        {
+            "name_id": "Bulan",
+            "name_en": "Moon",
+            "category": "Personal (Luminary)",
+            "approx_per_sign": "~2,5 hari",
+            "avg_daily_speed": "13°11'",
+            "retrograde_cycle": "Tidak pernah",
+            "psychological_domain": "Regulasi emosi, reaksi instingtif, kebutuhan rasa aman, gaya kelekatan",
+            "classical_dignity": {
+                "domicile": ["Cancer"],
+                "exaltation": {"sign": "Taurus", "exact_degree": 3},
+                "detriment": ["Capricorn"],
+                "fall": "Scorpio",
+                "joy_house": 3
+            }
+        },
+        {
+            "name_id": "Merkurius",
+            "name_en": "Mercury",
+            "category": "Personal (Inner)",
+            "approx_per_sign": "14–30 hari",
+            "avg_daily_speed": "01°23'",
+            "retrograde_cycle": "20–24 hari (~3x per tahun)",
+            "max_elongation_from_sun_deg": 28,
+            "psychological_domain": "Pemrosesan kognitif, komunikasi, gaya belajar, asosiasi ide",
+            "classical_dignity": {
+                "domicile": ["Gemini", "Virgo"],
+                "exaltation": {"sign": "Virgo", "exact_degree": 15},
+                "detriment": ["Sagitarius", "Pisces"],
+                "fall": "Pisces",
+                "joy_house": 1
+            }
+        },
+        {
+            "name_id": "Venus",
+            "name_en": "Venus",
+            "category": "Personal (Inner)",
+            "approx_per_sign": "23 hari – 2 bulan",
+            "avg_daily_speed": "01°12'",
+            "retrograde_cycle": "40–42 hari (tiap ~20 bulan)",
+            "max_elongation_from_sun_deg": 48,
+            "psychological_domain": "Nilai relasional, estetika, gaya mencintai, kenyamanan materi",
+            "classical_dignity": {
+                "domicile": ["Taurus", "Libra"],
+                "exaltation": {"sign": "Pisces", "exact_degree": 27},
+                "detriment": ["Scorpio", "Aries"],
+                "fall": "Virgo",
+                "joy_house": 5
+            }
+        },
+        {
+            "name_id": "Mars",
+            "name_en": "Mars",
+            "category": "Personal (Inner)",
+            "approx_per_sign": "~6 minggu",
+            "avg_daily_speed": "00°31'",
+            "retrograde_cycle": "58–81 hari (tiap ~25 bulan)",
+            "psychological_domain": "Dorongan aksi, asertivitas, ambisi, manajemen konflik & batas diri",
+            "classical_dignity": {
+                "domicile": ["Aries", "Scorpio"],
+                "exaltation": {"sign": "Capricorn", "exact_degree": 28},
+                "detriment": ["Libra", "Taurus"],
+                "fall": "Cancer",
+                "joy_house": 6
+            }
+        },
+        {
+            "name_id": "Jupiter",
+            "name_en": "Jupiter",
+            "category": "Social",
+            "approx_per_sign": "~12 bulan",
+            "avg_daily_speed": "00°05'",
+            "retrograde_cycle": "~4 bulan tiap tahun",
+            "psychological_domain": "Ekspansi, pencarian makna, filsafat, optimisme, pertumbuhan",
+            "classical_dignity": {
+                "domicile": ["Sagitarius", "Pisces"],
+                "exaltation": {"sign": "Cancer", "exact_degree": 15},
+                "detriment": ["Gemini", "Virgo"],
+                "fall": "Capricorn",
+                "joy_house": 11
+            }
+        },
+        {
+            "name_id": "Saturnus",
+            "name_en": "Saturn",
+            "category": "Social",
+            "approx_per_sign": "~2,5 tahun",
+            "avg_daily_speed": "00°02'",
+            "retrograde_cycle": "~4,5 bulan tiap tahun",
+            "psychological_domain": "Struktur, disiplin, batasan, tanggung jawab, kedewasaan jangka panjang",
+            "classical_dignity": {
+                "domicile": ["Capricorn", "Aquarius"],
+                "exaltation": {"sign": "Libra", "exact_degree": 21},
+                "detriment": ["Cancer", "Leo"],
+                "fall": "Aries",
+                "joy_house": 12
+            }
+        },
+        {
+            "name_id": "Uranus",
+            "name_en": "Uranus",
+            "category": "Outer (Transpersonal)",
+            "approx_per_sign": "~7 tahun",
+            "avg_daily_speed": "00°00'41\"",
+            "retrograde_cycle": "~5 bulan tiap tahun",
+            "psychological_domain": "Inovasi, perubahan mendadak, kebebasan, pembaruan kolektif",
+            "modern_attribution": {
+                "domicile": ["Aquarius"],
+                "detriment": ["Leo"]
+            }
+        },
+        {
+            "name_id": "Neptunus",
+            "name_en": "Neptune",
+            "category": "Outer (Transpersonal)",
+            "approx_per_sign": "~14 tahun",
+            "avg_daily_speed": "00°00'24\"",
+            "retrograde_cycle": "~5 bulan tiap tahun",
+            "psychological_domain": "Imajinasi, idealisme, spiritualitas, empati, kaburnya batas",
+            "modern_attribution": {
+                "domicile": ["Pisces"],
+                "detriment": ["Virgo"]
+            }
+        },
+        {
+            "name_id": "Pluto",
+            "name_en": "Pluto",
+            "category": "Outer (Transpersonal)",
+            "approx_per_sign": "14–32 tahun",
+            "avg_daily_speed": "00°00'15\"",
+            "retrograde_cycle": "~5 bulan tiap tahun",
+            "psychological_domain": "Transformasi mendalam, dinamika kuasa, krisis dan regenerasi psikis",
+            "modern_attribution": {
+                "domicile": ["Scorpio"],
+                "detriment": ["Taurus"]
+            }
+        }
+    ],
+    "egyptian_terms": EGYPTIAN_TERMS,
+}
+
+HOUSES_DATASET = {
+    "metadata": {
+        "schema_version": "1.0",
+        "domain": "western_astrology_12_houses",
+        "house_systems": [
+            {
+                "name": "Placidus",
+                "type": "Quadrant (time-division)",
+                "notes": "Paling luas digunakan di astrologi Barat modern; ukuran rumah bisa sangat timpang pada lintang geografis ekstrem."
+            },
+            {
+                "name": "Whole Sign",
+                "type": "Sign-based",
+                "notes": "Standar tradisi Helenistik dan Veda; setiap rumah tepat 30° dimulai dari tanda Ascendant; MC dapat jatuh di Rumah 9, 10, atau 11; stabil di semua lintang."
+            },
+            {
+                "name": "Equal House",
+                "type": "Degree-based",
+                "notes": "Membagi lingkaran menjadi 12 sektor tepat 30° mulai dari derajat eksak Ascendant."
+            },
+            {
+                "name": "Koch",
+                "type": "Quadrant (time-division)",
+                "notes": "Mirip Placidus dengan metode pembagian waktu berbeda."
+            }
+        ],
+        "hemispheres": {
+            "northern_1_to_6": "Orientasi personal, subjektif, internal",
+            "southern_7_to_12": "Orientasi publik, relasional, sosial",
+            "eastern_10_to_3": "Kemandirian dan inisiatif personal (sisi Ascendant)",
+            "western_4_to_9": "Orientasi relasi dan kerja sama dengan pihak lain (sisi Descendant)"
+        }
+    },
+    "houses": [
+        {"number": 1, "name": "Rumah Diri (Self)", "category": "Angular", "angle": "ASC (Ascendant)", "natural_sign_mnemonic": "Aries", "planetary_joy": "Merkurius", "domains": ["Identitas luar", "Penampilan & vitalitas", "Kesan pertama", "Cara memulai sesuatu"]},
+        {"number": 2, "name": "Rumah Nilai (Value)", "category": "Succedent", "angle": None, "natural_sign_mnemonic": "Taurus", "planetary_joy": None, "domains": ["Sumber daya & penghasilan", "Kepemilikan materi", "Harga diri (self-worth)", "Pengelolaan uang"]},
+        {"number": 3, "name": "Rumah Komunikasi", "category": "Cadent", "angle": None, "natural_sign_mnemonic": "Gemini", "planetary_joy": "Bulan", "domains": ["Komunikasi harian", "Belajar & tulisan", "Saudara kandung & lingkungan dekat", "Perjalanan singkat"]},
+        {"number": 4, "name": "Rumah Akar & Keluarga", "category": "Angular", "angle": "IC (Imum Coeli)", "natural_sign_mnemonic": "Cancer", "planetary_joy": None, "domains": ["Rumah & kehidupan privat", "Orang tua & leluhur", "Fondasi rasa aman batin", "Pola masa kecil"]},
+        {"number": 5, "name": "Rumah Kreativitas & Kesenangan", "category": "Succedent", "angle": None, "natural_sign_mnemonic": "Leo", "planetary_joy": "Venus", "domains": ["Ekspresi kreatif & seni", "Romansa & kencan", "Permainan & hobi", "Anak & risiko terukur"]},
+        {"number": 6, "name": "Rumah Rutinitas & Layanan", "category": "Cadent", "angle": None, "natural_sign_mnemonic": "Virgo", "planetary_joy": "Mars", "domains": ["Pekerjaan harian & rekan kerja", "Kebiasaan & kesehatan tubuh", "Pelayanan praktis", "Hewan peliharaan"]},
+        {"number": 7, "name": "Rumah Kemitraan", "category": "Angular", "angle": "DSC (Descendant)", "natural_sign_mnemonic": "Libra", "planetary_joy": None, "domains": ["Pasangan hidup & pernikahan", "Kemitraan bisnis & kontrak", "Keadilan & relasi satu-lawan-satu", "Cermin diri melalui orang lain"]},
+        {"number": 8, "name": "Rumah Transformasi & Sumber Daya Bersama", "category": "Succedent", "angle": None, "natural_sign_mnemonic": "Scorpio", "planetary_joy": None, "domains": ["Keintiman mendalam & kepercayaan", "Keuangan bersama, utang, warisan", "Krisis, kehilangan, dan regenerasi", "Dinamika kuasa"]},
+        {"number": 9, "name": "Rumah Filsafat & Eksplorasi", "category": "Cadent", "angle": None, "natural_sign_mnemonic": "Sagitarius", "planetary_joy": "Matahari", "domains": ["Pendidikan tinggi & sistem keyakinan", "Pencarian makna & etika", "Perjalanan jauh & lintas budaya", "Penerbitan gagasan"]},
+        {"number": 10, "name": "Rumah Karier & Status Publik", "category": "Angular", "angle": "MC (Midheaven)", "natural_sign_mnemonic": "Capricorn", "planetary_joy": None, "domains": ["Reputasi publik & pencapaian", "Panggilan karier & otoritas", "Tanggung jawab sosial", "Warisan karya"]},
+        {"number": 11, "name": "Rumah Komunitas & Visi Masa Depan", "category": "Succedent", "angle": None, "natural_sign_mnemonic": "Aquarius", "planetary_joy": "Jupiter", "domains": ["Jejaring pertemanan & aliansi", "Proyek kolektif & kemanusiaan", "Harapan & visi jangka panjang", "Dukungan kelompok"]},
+        {"number": 12, "name": "Rumah Bawah Sadar & Kesunyian", "category": "Cadent", "angle": None, "natural_sign_mnemonic": "Pisces", "planetary_joy": "Saturnus", "domains": ["Introspeksi & ruang sunyi", "Pola bawah sadar & pelarian", "Hal tersembunyi & batasan", "Spiritualitas & empati kolektif"]}
+    ]
+}
+
+# ---------------------------------------------------------------------------
+# 2. KONTEN FILE MARKDOWN PELENGKAP (YAML FRONTMATTER SIAP RAG)
+# ---------------------------------------------------------------------------
+
+README_MD = """---
+id: mybrain_architecture_manifest
+layer: root
+domain: ai_knowledge_base
+version: 2.0
+updated: 2026-12-15
+tags: [architecture, mybrain, rag, ai-agent, astrology, zodiac]
+---
+
+# `mybrain/` — Arsitektur 4 Layer untuk AI Enhancement & RAG
+
+Direktori ini memisahkan **aturan sistem**, **pengetahuan domain**, **aset indeks mesin**, dan **kemampuan eksekusi** agar dapat dipakai ulang untuk *Custom GPT*, *System Prompt*, *Local RAG*, maupun *AI Agent* dengan *tool-calling*.
+
+## Pemetaan 4 Layer
+
+| Layer | Folder | Cara Memuat ke AI |
+| :--- | :--- | :--- |
+| **00 — System** | `00_system/` | Muat langsung sebagai *System Prompt* / *Guardrails* permanen (persona, instruksi dua lensa, dan pagar etis-ilmiah). |
+| **01 — Knowledge** | `01_knowledge/` | Proses *chunking* berdasarkan heading Markdown (`##`, `###`) dan simpan metadata YAML frontmatter ke *vector store*. |
+| **02 — RAG** | `02_rag/` | Gunakan `datasets/` (`.json`/`.csv`) untuk pencarian presisi/terstruktur dan simpan indeks lokal (SQLite/Chroma/FAISS) di `databases/`. |
+| **03 — Capabilities** | `03_capabilities/` | Ekspos `skills/` sebagai definisi alat, `runtime/` sebagai skrip eksekusi deterministik, dan `problem_solving/` sebagai SOP penalaran agen. |
+
+## Cakupan Saat Ini (Fase 1: Domain Zodiak — 41 File)
+
+- **`00_system/`**: Persona *Symbolic-Rational Advisor*, *custom instructions* dua lensa, serta pagar *ethos/logos/pathos*.
+- **`01_knowledge/astrology/`**: 7 modul teknis (geometri 360°, peta kelahiran & *cusp*, Tropis vs. Sidereal Ayanamsa, 12 Rumah, 10 Planet & *Essential Dignities*, 36 Dekan Kasdim/Triplisitas, Gerak *Retrograde*) + 12 profil atomik zodiak di `signs/`.
+- **`01_knowledge/{communications,relationships,profesional}/`**: Gaya komunikasi & filter memori, matriks 144 pasangan, sinastri peta penuh, serta gaya kerja tim.
+- **`02_rag/datasets/`**: 6 dataset terstruktur (`.json` & `.csv`) untuk 12 zodiak, matriks 144 aspek, studi ilmiah, 10 planet & *dignities*, 12 rumah, dan 36 dekan.
+- **`03_capabilities/`**: SOP penalaran dua lensa, 2 spesifikasi *skill*, dan 2 runtime Python tanpa dependensi (`aspect_calculator.py` & `dignity_and_decan_lookup.py`).
+
+## Fase Berikutnya (Siap Diisi Bertahap)
+
+Folder `01_knowledge/culture_knowledge/{shio,weton}`, `02_rag/databases/`, dan `03_capabilities/models/` sengaja dipertahankan siap pakai untuk ekspansi domain berikutnya.
+"""
+
+MD_HOUSES = """---
+id: astro_04_twelve_houses
+layer: 01_knowledge
+domain: astrology
+topic: twelve_houses_and_house_systems
+tags: [houses, ascendant, midheaven, placidus, whole-sign, angular, succedent, cadent, planetary-joy]
+version: 1.0
+---
+
+# 12 Rumah Astrologi (*Houses*) dan Perbandingan Sistem *House*
+
+## Prinsip Dasar: Tanda vs. Planet vs. Rumah
+
+Dalam pembacaan peta kelahiran (*natal chart*), tiga komponen utama menjawab pertanyaan yang berbeda:
+- **Planet (*Apa*):** Energi psikologis atau dorongan yang beroperasi (misalnya komunikasi oleh Merkurius, nilai relasional oleh Venus).
+- **Zodiak (*Bagaimana*):** Gaya atau warna ekspresi energi tersebut.
+- **Rumah (*Di Mana*):** Arena kehidupan spesifik tempat energi itu paling terasa (karier, keluarga, relasi, rutinitas).
+
+Berbeda dari zodiak yang ditentukan oleh posisi Matahari pada garis ekliptika sepanjang tahun, **rumah ditentukan oleh horison lokal pada menit dan koordinat kelahiran**. Oleh karena itu, perbedaan jam lahir beberapa menit saja dapat menggeser batas rumah (*house cusp*) dan memindahkan penempatan planet ke rumah lain.
+
+## Empat Sudut Utama (*The Four Angles*)
+
+Keempat sudut ini membentuk kerangka utama peta kelahiran dan menandai awal rumah-rumah terkuat (*Angular*):
+1. **Ascendant (`ASC` — Ufuk Timur / Awal Rumah 1):** Derajat zodiak yang terbit di timur saat kelahiran; memetakan kesan pertama, vitalitas, dan cara menghadapi dunia.
+2. **Imum Coeli (`IC` — Titik Terbawah / Awal Rumah 4):** Akar keluarga, kehidupan privat, dan fondasi rasa aman batin.
+3. **Descendant (`DSC` — Ufuk Barat / Awal Rumah 7):** Titik terbenam di barat; memetakan relasi satu-lawan-satu, pasangan, dan kualitas yang sering diproyeksikan kepada orang lain.
+4. **Midheaven (`MC` — Titik Tertinggi / Awal Rumah 10):** Meridian puncak; memetakan reputasi publik, karier, otoritas, dan pencapaian yang paling terlihat.
+
+## Klasifikasi Kekuatan Rumah dan Hemisfer
+
+- **Rumah *Angular* (1, 4, 7, 10):** Paling kuat dan langsung terlihat dampaknya dalam peristiwa hidup; sejajar dengan empat arah mata angin peta.
+- **Rumah *Succedent* (2, 5, 8, 11):** Bersifat menstabilkan dan mengonsolidasi; berfokus pada nilai, sumber daya, kreativitas, keintiman, dan jejaring.
+- **Rumah *Cadent* (3, 6, 9, 12):** Bersifat adaptif, mental, dan reflektif; terkait komunikasi, layanan harian, pencarian makna, dan proses bawah sadar (secara tradisional dianggap paling lemah daya dorong eksternalnya).
+- **Hemisfer Peta:** Belahan Utara/Bawah (Rumah 1–6) berorientasi internal-personal; Belahan Selatan/Atas (Rumah 7–12) berorientasi publik-sosial; Belahan Timur/Kiri (Rumah 10–3) menonjolkan kemandirian inisiatif; Belahan Barat/Kanan (Rumah 4–9) menonjolkan keterkaitan dengan orang lain.
+
+## Ringkasan 12 Rumah dan *Planetary Joy*
+
+| Rumah | Kategori & Sudut | Tema Utama | Analogi Tanda Alami | *Planetary Joy* (Klasik) |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Angular (`ASC`) | Diri, tubuh, penampilan, inisiatif awal | Aries | Merkurius |
+| 2 | Succedent | Uang, materi, sumber daya, harga diri | Taurus | — |
+| 3 | Cadent | Komunikasi harian, belajar, saudara, lingkungan dekat | Gemini | Bulan |
+| 4 | Angular (`IC`) | Rumah, keluarga, leluhur, rasa aman privat | Cancer | — |
+| 5 | Succedent | Kreativitas, romansa, permainan, anak | Leo | Venus |
+| 6 | Cadent | Pekerjaan rutin, kesehatan, layanan praktis | Virgo | Mars |
+| 7 | Angular (`DSC`) | Pernikahan, kemitraan bisnis, kontrak, cermin relasi | Libra | — |
+| 8 | Succedent | Intimasi, sumber daya bersama, krisis & transformasi | Scorpio | — |
+| 9 | Cadent | Filsafat, pendidikan tinggi, makna, perjalanan jauh | Sagitarius | Matahari |
+| 10 | Angular (`MC`) | Karier, status publik, otoritas, reputasi | Capricorn | — |
+| 11 | Succedent | Komunitas, pertemanan, aliansi, visi masa depan | Aquarius | Jupiter |
+| 12 | Cadent | Kesunyian, bawah sadar, hal tersembunyi, spiritualitas | Pisces | Saturnus |
+
+> **Catatan Teknis Penting:** Kolom *Analogi Tanda Alami* (Rumah 1 = Aries, dst.) hanyalah jembatan hafalan (*mnemonic*). Penguasa rumah yang sebenarnya dalam peta kelahiran seseorang adalah **planet yang menguasai zodiak pada batas (*cusp*) rumah tersebut** (misalnya, jika Rumah 10 dimulai di Gemini, maka Merkurius adalah penguasa karier di peta itu—dan posisi Merkurius di Rumah 4 dapat dibaca sebagai pekerjaan yang berkaitan dengan rumah atau properti).
+
+## Perbandingan Sistem *House* Utama
+
+1. **Placidus:** Sistem kuadran paling populer di astrologi Barat modern; membagi busur meridian dan horison berdasarkan waktu. Kekurangannya: pada wilayah lintang tinggi (dekat kutub), ukuran rumah dapat menjadi sangat timpang (satu rumah bisa melebar 50°, sementara rumah sebelahnya hanya 15°).
+2. **Whole Sign:** Standar astrologi Helenistik (abad ke-1 SM–abad ke-7 M) dan tetap menjadi dasar astrologi Veda hingga kini. Seluruh tanda tempat `ASC` jatuh menjadi Rumah 1 penuh (tepat 30° per rumah), `MC` dapat mengambang di Rumah 9, 10, atau 11, dan bebas distorsi di semua lintang geografis.
+3. **Equal House:** Membagi lingkaran menjadi 12 rumah tepat 30° mulai dari derajat eksak `ASC`.
+4. **Koch:** Sistem kuadran berbasis pembagian waktu yang sekerabat dengan Placidus, namun memakai rumus batas waktu berbeda.
+
+Karena langit yang sama dapat menempatkan sebuah planet di Rumah 9 versi *Placidus* tetapi di Rumah 10 versi *Whole Sign*, AI wajib selalu menyebutkan atau menanyakan sistem *house* yang dipakai sebelum menafsirkan posisi rumah.
+"""
+
+MD_PLANETS_DIGNITIES = """---
+id: astro_05_planets_and_essential_dignities
+layer: 01_knowledge
+domain: astrology
+topic: planets_speeds_and_essential_dignities
+tags: [planets, essential-dignity, domicile, exaltation, detriment, fall, peregrine, egyptian-terms, lilly-scoring]
+version: 1.0
+---
+
+# 10 Planet Astrologi, Kecepatan Transit, dan *Essential Dignities*
+
+## Kecepatan Transit dan Lapisan Personalisasi 10 Benda Langit
+
+| Benda Langit | Kategori | Durasi Rata-rata per Tanda | Kecepatan Harian Rata-rata | Siklus *Retrograde* | Domain Psikologis |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Matahari** | Personal (*Luminary*) | ~30 hari | 00°59' | Tidak pernah | Identitas inti, ego sadar, vitalitas |
+| **Bulan** | Personal (*Luminary*) | ~2,5 hari | 13°11' | Tidak pernah | Emosi, insting, rasa aman, kelekatan |
+| **Merkurius** | Personal (Planet Dalam) | 14–30 hari | 01°23' | 20–24 hari (~3x/thn) | Kognisi, komunikasi, gaya belajar |
+| **Venus** | Personal (Planet Dalam) | 23 hari – 2 bulan | 01°12' | 40–42 hari (tiap ~20 bln) | Cinta, nilai, estetika, kenyamanan |
+| **Mars** | Personal | ~6 minggu | 00°31' | 58–81 hari (tiap ~25 bln) | Aksi, ambisi, asertivitas, manajemen marah |
+| **Jupiter** | Sosial | ~12 bulan | 00°05' | ~4 bulan tiap tahun | Ekspansi, makna, filsafat, optimisme |
+| **Saturnus** | Sosial | ~2,5 tahun | 00°02' | ~4,5 bulan tiap tahun | Struktur, disiplin, batas, tanggung jawab |
+| **Uranus** | Luar (Transpersonal) | ~7 tahun | 00°00'41" | ~5 bulan tiap tahun | Inovasi, kebebasan, perubahan mendadak |
+| **Neptunus** | Luar (Transpersonal) | ~14 tahun | 00°00'24" | ~5 bulan tiap tahun | Imajinasi, empati, idealisme, spiritualitas |
+| **Pluto** | Luar (Transpersonal) | 14–32 tahun | 00°00'15" | ~5 bulan tiap tahun | Transformasi krisis, kuasa, regenerasi |
+
+## Sistem *Essential Dignities* (Tradisi Ptolemaik & Penilaian William Lilly)
+
+Dalam astrologi klasik, penempatan sebuah planet di suatu zodiak tidak bersifat setara—sebagian zodiak mendukung sifat dasar planet tersebut, sementara zodiak lainnya menuntut penyesuaian ekstra. Kondisi struktural berdasarkan posisi zodiak ini disebut ***Essential Dignity***:
+
+- **Domicile (+5 poin):** Planet berada di zodiak yang ia kuasai sendiri ("di rumah sendiri"), sehingga agendanya selaras penuh dengan gaya tanda tersebut.
+- **Exaltation (+4 poin):** Planet berada di tanda kehormatan ("tamu agung"), di mana kualitasnya menonjol secara ideal dan terangkat (tradisi klasik juga menetapkan derajat eksak eksaltasi).
+- **Triplicity (+3 poin):** Planet menguasai elemen tanda tersebut sesuai kondisi peta siang/malam (*sect*).
+- **Terms / Bounds (+2 poin):** Planet berada di segmen derajat *Egyptian Terms* yang ia kuasai.
+- **Face / Decan (+1 poin):** Planet menguasai irisan 10° (Dekan Kasdim) tempat ia berada—martabat esensial terkecil.
+- **Detriment (-5 poin):** Planet berada tepat berseberangan (180°) dari *Domicile*-nya; harus bekerja melawan kecenderungan alami tanda tersebut.
+- **Fall (-4 poin):** Planet berada tepat berseberangan (180°) dari *Exaltation*-nya; ekspresi fungsinya tidak berjalan secara autopilot dan membutuhkan usaha sadar.
+- **Peregrine (-5 poin):** Planet yang tidak memiliki satu pun *essential dignity* di derajat tersebut ("pengembara tanpa dukungan rumah").
+
+### Tabel *Essential Dignities* 7 Planet Klasik
+
+| Planet | *Domicile* (+5) | *Exaltation* (+4) & Derajat | *Detriment* (-5) | *Fall* (-4) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Matahari** | Leo | Aries (19°) | Aquarius | Libra |
+| **Bulan** | Cancer | Taurus (3°) | Capricorn | Scorpio |
+| **Merkurius** | Gemini, Virgo | Virgo (15°) | Sagitarius, Pisces | Pisces |
+| **Venus** | Taurus, Libra | Pisces (27°) | Scorpio, Aries | Virgo |
+| **Mars** | Aries, Scorpio | Capricorn (28°) | Libra, Taurus | Cancer |
+| **Jupiter** | Sagitarius, Pisces | Cancer (15°) | Gemini, Virgo | Capricorn |
+| **Saturnus** | Capricorn, Aquarius | Libra (21°) | Cancer, Leo | Aries |
+
+*Catatan planet luar modern:* Dalam astrologi modern, Uranus dikaitkan dengan *Domicile* Aquarius (*Detriment* Leo), Neptunus di Pisces (*Detriment* Virgo), dan Pluto di Scorpio (*Detriment* Taurus), namun ketiganya tidak masuk tabel skor klasik Ptolemy.
+
+## *Accidental Dignity* dan Prinsip Interpretasi Non-Deterministik
+
+Selain *essential dignity* (posisi zodiak), tradisi klasik menilai ***accidental dignity*** (kemampuan planet bertindak secara eksternal): penempatan di rumah *Angular* (+), kecepatan gerak di atas rata-rata (+), gerak *retrograde* (-), serta jarak terhadap Matahari (*combust* / di bawah sinar Matahari 8°30'–17° dianggap melemahkan visibilitas, sementara *cazimi* yang sangat rapat dengan inti Matahari dianggap memperkuat).
+
+**Aturan kritis bagi AI:**
+1. **Kuat secara martabat tidak otomatis berarti "baik".** Saturnus di Capricorn (*Domicile*) mengekspresikan Saturnus secara murni—disiplin dan menuntut—yang bisa terasa berat bila tidak dikelola.
+2. ***Detriment* atau *Fall* bukan "cacat" atau nasib buruk.** Kondisi ini dibaca sebagai gesekan struktural yang memaksa seseorang melatih fungsi psikologis tersebut secara sadar alih-alih mengandalkan autopilot.
+"""
+
+MD_DECANS = """---
+id: astro_06_36_decans_chaldean_vs_triplicity
+layer: 01_knowledge
+domain: astrology
+topic: decans_chaldean_faces_triplicity_drekkana
+tags: [decans, faces, chaldean-order, triplicity, drekkana, 10-degrees]
+version: 1.0
+---
+
+# 36 Dekan Zodiak: Sistem *Chaldean Faces* vs. Triplisitas Modern
+
+## Asal-Usul dan Mekanisme Irisan 10°
+
+Setiap zodiak selebar 30° dibagi menjadi tiga segmen tepat 10° yang disebut **dekan** (*decans* atau *faces* / *facies*), menghasilkan total **36 dekan** melingkari ekliptika 360°:
+- **Dekan 1:** 0°00' – 9°59' (~10 hari pertama suatu tanda)
+- **Dekan 2:** 10°00' – 19°59' (~10 hari pertengahan)
+- **Dekan 3:** 20°00' – 29°59' (~10 hari terakhir)
+
+Sistem ini berakar dari 36 gugus bintang penanda waktu malam Mesir kuno yang kemudian diintegrasikan ke dalam astrologi Helenistik (sekitar abad ke-2 SM) dan dikenal di tradisi Veda sebagai ***Drekkana*** (dasar peta divisi D3 untuk membaca keberanian, usaha, dan relasi saudara).
+
+## Dua Konvensi Penguasa Dekan
+
+1. **Sistem Triplisitas Elemen (Modern):** Paling umum dipakai dalam astrologi psikologis modern. Dekan 1 mencerminkan rasa murni zodiak induknya; Dekan 2 dan 3 meminjam sub-penguasa dari dua zodiak lain yang **berelemen sama** sesuai urutan lingkaran (misalnya pada Leo: D1 Leo/Matahari, D2 Sagitarius/Jupiter, D3 Aries/Mars).
+2. **Sistem Urutan Kasdim / *Chaldean Faces* (Tradisional):** Dipakai dalam astrologi Helenistik, abad pertengahan, perhitungan skor *essential dignity* (+1 poin bila planet berada di *face*-nya sendiri), serta korespondensi kartu Tarot Minor Arcana. Tujuh planet klasik ditempatkan secara berulang dari yang paling lambat ke paling cepat menurut pandangan geosentris (**Saturnus → Jupiter → Mars → Matahari → Venus → Merkurius → Bulan**), dimulai dari **Dekan 1 Aries = Mars** hingga berakhir di **Dekan 3 Pisces = Mars**.
+
+## Tabel Lengkap 36 Dekan (Perbandingan Dua Sistem)
+
+| No | Zodiak | Dekan 1 (0°–10°) — Triplisitas / Kasdim | Dekan 2 (10°–20°) — Triplisitas / Kasdim | Dekan 3 (20°–30°) — Triplisitas / Kasdim |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Aries | Aries (Mars) / **Mars** | Leo (Matahari) / **Matahari** | Sagitarius (Jupiter) / **Venus** |
+| 2 | Taurus | Taurus (Venus) / **Merkurius** | Virgo (Merkurius) / **Bulan** | Capricorn (Saturnus) / **Saturnus** |
+| 3 | Gemini | Gemini (Merkurius) / **Jupiter** | Libra (Venus) / **Mars** | Aquarius (Uranus) / **Matahari** |
+| 4 | Cancer | Cancer (Bulan) / **Venus** | Scorpio (Pluto) / **Merkurius** | Pisces (Neptunus) / **Bulan** |
+| 5 | Leo | Leo (Matahari) / **Saturnus** | Sagitarius (Jupiter) / **Jupiter** | Aries (Mars) / **Mars** |
+| 6 | Virgo | Virgo (Merkurius) / **Matahari** | Capricorn (Saturnus) / **Venus** | Taurus (Venus) / **Merkurius** |
+| 7 | Libra | Libra (Venus) / **Bulan** | Aquarius (Uranus) / **Saturnus** | Gemini (Merkurius) / **Jupiter** |
+| 8 | Scorpio | Scorpio (Pluto) / **Mars** | Pisces (Neptunus) / **Matahari** | Cancer (Bulan) / **Venus** |
+| 9 | Sagitarius | Sagitarius (Jupiter) / **Merkurius** | Aries (Mars) / **Bulan** | Leo (Matahari) / **Saturnus** |
+| 10 | Capricorn | Capricorn (Saturnus) / **Jupiter** | Taurus (Venus) / **Mars** | Virgo (Merkurius) / **Matahari** |
+| 11 | Aquarius | Aquarius (Uranus) / **Venus** | Gemini (Merkurius) / **Merkurius** | Libra (Venus) / **Bulan** |
+| 12 | Pisces | Pisces (Neptunus) / **Saturnus** | Cancer (Bulan) / **Jupiter** | Scorpio (Pluto) / **Mars** |
+
+## Perbedaan dengan *Drekkana* Veda
+
+Karena selisih *Ayanamsa* (Lahiri ~24°13' pada 2026) melampaui lebar **dua dekan penuh (20°)**, posisi Dekan 1 suatu tanda dalam zodiak Tropis Barat umumnya jatuh di pertengahan tanda sebelumnya pada zodiak Sidereal Veda—sehingga elemen *Drekkana*-nya pun berbeda total. Jangan pernah mencampuradukkan tabel dekan Tropis dan Sidereal tanpa konversi bujur terlebih dahulu.
+"""
+
+MD_RETROGRADE = """---
+id: astro_07_retrograde_astronomy_vs_astrology
+layer: 01_knowledge
+domain: astrology
+topic: apparent_retrograde_motion
+tags: [retrograde, astronomy, orbital-mechanics, synodic-period, mercury-retrograde, epicycle]
+version: 1.0
+---
+
+# Gerak *Retrograde*: Mekanika Astronomis vs. Pemaknaan Astrologis
+
+## Apa Itu *Apparent Retrograde Motion*?
+
+Secara normal (*prograde* / *direct*), semua planet di Tata Surya mengorbit Matahari berlawanan arah jarum jam bila dilihat dari atas Kutub Utara Bumi, sehingga tampak bergeser dari barat ke timur melintasi latar bintang malam. Pada periode tertentu, sebuah planet tampak melambat, berhenti sejenak (*stationary*), lalu bergerak mundur ke arah barat membentuk lengkungan (*apparent retrograde motion*) sebelum kembali maju.
+
+**Fakta fisika kunci:** Planet tersebut **tidak pernah benar-benar berhenti atau berbalik arah** di ruang angkasa tiga dimensi. Dalam terminologi astronomi, kata *apparent* berarti "tampak dari sudut pandang Bumi"—gerak mundur itu murni akibat perubahan garis pandang (*line-of-sight*) antara dua benda yang bergerak dengan kecepatan orbit berbeda.
+
+## Mekanika Planet Luar vs. Planet Dalam
+
+1. **Planet Luar / Superior (Mars, Jupiter, Saturnus, Uranus, Neptunus, Pluto):**
+   Bumi mengorbit lebih dekat ke Matahari sehingga melaju lebih cepat. Ketika Bumi menyalip planet luar di lintasan dalam (mirip mobil cepat yang menyalip mobil lebih lambat di jalan tol), planet luar tampak mundur terhadap latar belakang bintang. Fase ini selalu terjadi di sekitar ***opposition***—saat planet berada tepat berlawanan arah dengan Matahari, paling dekat ke Bumi, dan tampak paling terang.
+2. **Planet Dalam / Inferior (Merkurius, Venus):**
+   Karena orbitnya berada di dalam orbit Bumi, Merkurius dan Venus tidak pernah mencapai oposisi. Gerak *retrograde* keduanya terjadi di sekitar ***inferior conjunction***, ketika planet dalam melintas di antara Bumi dan Matahari sambil menyalip Bumi dari sisi dalam.
+
+## Rumus Periode Sinodik
+
+Selang waktu rata-rata berulangnya konfigurasi yang sama (seperti dari satu oposisi atau siklus *retrograde* ke siklus berikutnya) disebut periode sinodik (`S`), yang dihitung dari periode orbit sideris Bumi (`E` = 365,25 hari) dan periode orbit planet (`P`):
+
+```text
+1 / S = | (1 / E) - (1 / P) |
+
+```
+
+Sebagai contoh, Mars mengorbit dalam ~687 hari sehingga kembali ke oposisi dan fase *retrograde* sekitar setiap ~780 hari (~26 bulan), sedangkan Jupiter berulang setiap ~399 hari (~13 bulan).
+
+## Konteks Sejarah Astronomi
+
+Fenomena *retrograde* menjadi teka-teki utama model geosentris kuno. Claudius Ptolemy menjelaskannya dengan menambahkan lingkaran kecil (*epicycle*) di atas orbit besar (*deferent*). Revolusi heliosentris Nicolaus Copernicus dan hukum orbit Johannes Kepler akhirnya membuktikan bahwa lengkungan *retrograde* muncul otomatis tanpa *epicycle* begitu Matahari ditempatkan di pusat Tata Surya.
+
+## Pemaknaan Simbolis vs. Evaluasi Kritis
+
+* **Lensa Astrologi:** Dalam astrologi klasik (*accidental dignity*), planet *retrograde* dinilai melemah ekspresi luarnya; dalam astrologi psikologis modern, fase *retrograde* (terutama *Mercury retrograde* ~3 kali setahun selama 20–24 hari) dimaknai secara simbolis sebagai waktu meninjau ulang komunikasi, jadwal, atau refleksi ke dalam.
+* **Lensa Ilmiah:** Tidak ada mekanisme fisika maupun bukti empiris bahwa perubahan sudut pandang optis dari Bumi menyebabkan kerusakan gawai, miskomunikasi massal, atau kegagalan kontrak. Bila orang merasa masalah lebih sering terjadi saat *Mercury retrograde*, hal tersebut merupakan contoh klasik **bias konfirmasi** (lebih peka mengingat gangguan harian ketika label *retrograde* sedang ramai dibicarakan).
+"""
+
+## MD_SYNASTRY = """---
+id: rel_02_synastry_full_chart
+layer: 01_knowledge
+domain: relationships
+topic: synastry_and_relationship_astrology
+tags: [synastry, compatibility, bi-wheel, venus-mars, sun-moon, descendant, saturn, chiron, juno]
+version: 1.0
+
+# Sinastri (*Synastry*): Analisis Kompatibilitas Peta Kelahiran Penuh
+
+## Mengapa Zodiak Matahari Saja Tidak Cukup (dalam Kerangka Astrologi)
+
+Membaca kecocokan hubungan hanya dari Zodiak Matahari (seperti "Gemini tidak cocok dengan Scorpio") menyederhanakan interaksi manusia menjadi satu titik dari sepuluh benda langit. Dalam praktik astrologi relasional, evaluasi kecocokan dilakukan melalui **Sinastri (*Synastry*)**: teknik *bi-wheel* yang menumpuk peta kelahiran Orang A dan Orang B untuk memetakan dua hal:
+
+1. **Antar-Aspek (*Inter-aspects*):** Sudut eksak (beserta *orb*) antara planet Orang A terhadap planet Orang B.
+2. ***House Overlays*:** Rumah kehidupan mana pada peta Orang B yang "diaktifkan" oleh penempatan planet Orang A.
+
+Karena itu, dua individu dengan Zodiak Matahari yang bersudut *Square* (90°) atau *Quincunx* (150°) tetap dapat memiliki banyak kontak harmonis pada Bulan, Venus, Mars, atau *Ascendant* mereka.
+
+## Metode *Inner Script*: Pahami Tiap Peta Sebelum Membandingkan
+
+Kesalahan paling umum dalam membaca sinastri adalah langsung mendaftar daftar aspek tanpa memahami kebutuhan dasar masing-masing individu. Sebelum membandingkan dua peta, baca terlebih dahulu "naskah relasi internal" tiap orang:
+
+* **Descendant (`DSC` / Rumah 7) dan penguasanya:** Kualitas kemitraan yang dicari atau sering muncul berulang dalam relasi.
+* **Bulan & Venus:** Kebutuhan rasa aman emosional dan bahasa kasih (*affection & values*).
+* **Matahari & Mars:** Identitas sadar, dinamika inisiatif, gairah, dan pola menghadapi konflik.
+* **Aspek berat dari Saturnus/planet luar & Rumah 12:** Pola ketakutan terhadap penolakan, batas diri, atau sifat yang kerap diproyeksikan kepada pasangan.
+
+## Indikator Kunci dalam Pembacaan Sinastri
+
+| Pasangan Titik / Planet | Fokus Dinamika Simbolis |
+| --- | --- |
+| **Matahari ↔ Bulan** | Resonansi antara identitas sadar satu pihak dengan rasa aman emosional pihak lain (sering dianggap fondasi keterikatan jangka panjang). |
+| **Venus ↔ Mars** | Daya tarik romantis, keselarasan gaya afeksi dengan inisiatif/gairah fisik. |
+| **Merkurius ↔ Merkurius / Bulan** | Kemudahan alur diskusi, cara menyelesaikan salah paham, dan kecocokan selera humor. |
+| **Saturnus ↔ Planet Personal** | Efek "lem" komitmen dan struktur jangka panjang (bila harmonis) atau rasa dibatasi/dikritik (bila tegang). |
+| **Kontak ke Sudut (`ASC`/`DSC`/`MC`/`IC`)** | Rasa tarikan instan dan dampak nyata pasangan pada arah hidup sehari-hari. |
+| **Sumbu *Nodes*, *Chiron*, & *Juno*** | Lapisan simbolis modern untuk tema pertumbuhan relasi, kepekaan luka batin (*Chiron*), dan arketipe komitmen (*Juno*). |
+
+## Batasan Empiris dan Pagar Etis
+
+1. **Konteks Studi Ilmiah:** Studi sensus David Voas (2007) atas 10 juta pasangan menikah (144 kombinasi Zodiak Matahari) membuktikan tidak ada pasangan zodiak yang menikah atau bertahan melampaui peluang acak. Meskipun sensus tersebut tidak menguji sinastri penuh, uji *double-blind* terhadap pembacaan peta kelahiran penuh oleh astrolog profesional (Carlson 1985; Clearer Thinking 2024) juga tidak menemukan akurasi di atas tebakan acak.
+2. **Batas Praktis Sinastri:** Bahkan praktisi sinastri modern menegaskan bahwa peta perbandingan **tidak dapat menetapkan persetujuan (*consent*), keamanan emosional, kesetaraan usaha, maupun jaminan langgengnya hubungan**. Gunakan sinastri maksimal sebagai pemantik refleksi komunikasi—bukan alasan memaksakan relasi tidak sehat atau menolak pasangan yang terbukti penuh rasa hormat di dunia nyata.
+"""
+
+## MD_SOP = """---
+id: sop_01_zodiac_dual_lens
+layer: 03_capabilities
+domain: problem_solving
+topic: dual_lens_zodiac_analysis_sop
+tags: [sop, workflow, reasoning, guardrails, tool-calling, astrology]
+version: 1.0
+
+# SOP Penalaran AI: Analisis Zodiak Dua Lensa (*Symbolic + Rational*)
+
+Gunakan prosedur 5 langkah ini setiap kali pengguna bertanya tentang zodiak, *birth chart*, kecocokan pasangan, atau perilaku seseorang berdasarkan tanda lahirnya.
+
+## Langkah 1 — Klasifikasi Niat Pengguna
+
+Tentukan kategori utama pertanyaan pengguna:
+
+* **A. Psikologi Relasional / Perilaku** (mis. "bedanya cewek Gemini ramah vs. naksir"): Utamakan bacaan perilaku nyata; pakai arketipe zodiak sebagai cermin hipotesis, bukan vonis niat.
+* **B. Teknis Astrologi / Perhitungan** (mis. derajat aspek, *essential dignity*, dekan, Tropis vs. Sidereal): Wajib gunakan alat *runtime* (`aspect_calculator.py` / `dignity_and_decan_lookup.py`) daripada menebak hitungan secara manual.
+* **C. Keputusan Kritis Hidup** (pernikahan, rekrutmen kerja, kesehatan mental, investasi): Aktifkan pagar etis (`00_system/guardrails/`)—tolak determinisme zodiak dan arahkan ke bukti perilaku nyata atau instrumen psikometri tervalidasi (seperti *Big Five*).
+
+## Langkah 2 — Validasi Konsistensi Sistem (Anti-Halusinasi Teknis)
+
+Sebelum memberi interpretasi teknis peta kelahiran, pastikan empat hal:
+
+1. **Sistem Zodiak:** Apakah data memakai **Tropis (Barat)** atau **Sidereal (Veda/Lahiri)**? Ingatkan selisih ~24°13' (2026) agar sistem tidak tercampur.
+2. **Presisi Jam Lahir:** Jika jam lahir tidak akurat, jangan mengklaim posisi *Ascendant* atau 12 Rumah secara pasti.
+3. **Sistem *House*:** Sebutkan apakah memakai *Placidus* atau *Whole Sign*.
+4. **Larangan Mengarang Posisi:** Jika pengguna hanya memberi tanggal lahir tanpa data ephemeris, jangan pernah mengarang derajat planet secara fiktif.
+
+## Langkah 3 — Eksekusi *Runtime* & Ambil Referensi RAG
+
+* Panggil `03_capabilities/runtime/aspect_calculator.py` untuk menghitung selisih sudut absolut, *orb*, aspek *out-of-sign*, dan konversi Lahiri.
+* Panggil `03_capabilities/runtime/dignity_and_decan_lookup.py` untuk mengecek skor *essential dignity*, *Egyptian terms*, *Chaldean face*, dan dekan triplisitas.
+* Rujuk dataset terstruktur di `02_rag/datasets/` untuk memastikan angka dan klasifikasi konsisten 100%.
+
+## Langkah 4 — Sintesis Dua Lensa
+
+Susun jawaban yang seimbang:
+
+1. **Lensa Internal-Struktural:** Jawab secara akurat sesuai aturan geometri, elemen, modalitas, planet personal, dan arketipe psikologis (termasuk sisi *integrated* vs. *shadow*).
+2. **Lensa Eksternal-Rasional:** Sertakan konteks proporsional mengenai keterbatasan prediktif (Efek Forer/Barnum, bias konfirmasi, *self-fulfilling prophecy*) tanpa nada merendahkan minat refleksi pengguna.
+
+## Langkah 5 — Penutup Berbasis Tindakan Nyata
+
+Tutup analisis relasional dengan 1–3 indikator perilaku teramati (konsistensi waktu, keterbukaan komunikasi, penghormatan batas pribadi) agar pengguna tetap berpijak pada realitas interpersonal.
+"""
+
+## MD_SKILL_DIGNITY = """---
+id: skill_02_essential_dignity_scorer
+layer: 03_capabilities
+domain: astrology_tooling
+runtime_script: 03_capabilities/runtime/dignity_and_decan_lookup.py
+tags: [skill, tool-calling, essential-dignity, decans, egyptian-terms, ayanamsa]
+version: 1.0
+
+# Skill: Essential Dignity, Decan, & Ayanamsa Lookup
+
+## Tujuan
+
+Menghitung secara deterministik martabat esensial (*essential dignity*) menurut tradisi klasik (Ptolemy / William Lilly), penguasa *Egyptian Term*, penguasa 36 Dekan (*Modern Triplicity* & *Chaldean Face*), serta konversi bujur Tropis ke Sidereal (Lahiri Ayanamsa) untuk planet dan derajat tertentu.
+
+## Kapan AI Wajib Memanggil Skill Ini
+
+* Pengguna menanyakan apakah suatu planet berada dalam kondisi *Domicile*, *Exaltation*, *Detriment*, atau *Fall*.
+* Pengguna menyebutkan posisi derajat spesifik (mis. "Venus di 27° Pisces" atau "Matahari di 15,5° Leo") dan ingin tahu dekan, *Egyptian term*, atau konversi ke zodiak Sidereal Veda.
+
+## Antarmuka CLI
+
+```bash
+python3 03_capabilities/runtime/dignity_and_decan_lookup.py \
+  --planet Venus --sign Pisces --degree 27 --year 2026 --json
+
+```
+
+### Parameter
+
+* `--planet` (string, wajib saat mode query): Nama planet dalam bahasa Indonesia atau Inggris (`Matahari`/`Sun`, `Bulan`/`Moon`, `Merkurius`/`Mercury`, `Venus`, `Mars`, `Jupiter`, `Saturnus`/`Saturn`, `Uranus`, `Neptunus`/`Neptune`, `Pluto`).
+* `--sign` (string, wajib saat mode query): Nama salah satu dari 12 zodiak (`Aries` s.d. `Pisces`, menerima `Sagitarius` maupun `Sagittarius`).
+* `--degree` (float, default `0.0`): Derajat di dalam tanda (`0.0` sampai `< 30.0`).
+* `--year` (int, default `2026`): Tahun acuan konversi Lahiri Ayanamsa (akurat ~1" untuk 1900–2050).
+* `--json` (flag opsional): Keluarkan output JSON murni untuk konsumsi *tool-calling* agen AI.
+
+## Batasan Teknis
+
+* Skor *Triplicity* (+3) bergantung pada peta siang/malam (*sect*), sehingga tidak otomatis ditambahkan dan dicatat secara eksplisit dalam output.
+* Status `peregrine_candidate` menandakan planet tidak memiliki *Domicile*, *Exaltation*, *Term*, maupun *Face* pada derajat tersebut (verifikasi akhir *peregrine* memerlukan pemeriksaan *Triplicity* berdasarkan *sect*).
+"""
+
+DIGNITY_RUNTIME_PY = r'''#!/usr/bin/env python3
+"""
+Runtime deterministik untuk:
+
+1. Evaluasi Essential Dignity klasik (Domicile, Exaltation, Term, Face, Detriment, Fall)
+2. Lookup 36 Dekan (Modern Triplicity & Traditional Chaldean Face)
+3. Lookup Egyptian Terms (Bounds)
+4. Konversi bujur Tropis -> Sidereal (Lahiri Ayanamsa)
+
+Tanpa dependensi eksternal (Python 3 standard library).
+"""
+
+import argparse
+import json
+import sys
+
+SIGNS = [
+("Aries", "Api"),
+("Taurus", "Tanah"),
+("Gemini", "Udara"),
+("Cancer", "Air"),
+("Leo", "Api"),
+("Virgo", "Tanah"),
+("Libra", "Udara"),
+("Scorpio", "Air"),
+("Sagitarius", "Api"),
+("Capricorn", "Tanah"),
+("Aquarius", "Udara"),
+("Pisces", "Air"),
+]
+
+SIGN_ALIASES = {
+"aries": "Aries",
+"taurus": "Taurus",
+"gemini": "Gemini",
+"cancer": "Cancer",
+"leo": "Leo",
+"virgo": "Virgo",
+"libra": "Libra",
+"scorpio": "Scorpio",
+"sagitarius": "Sagitarius",
+"sagittarius": "Sagitarius",
+"capricorn": "Capricorn",
+"aquarius": "Aquarius",
+"pisces": "Pisces",
+}
+
+PLANET_ALIASES = {
+"matahari": "Matahari", "sun": "Matahari",
+"bulan": "Bulan", "moon": "Bulan",
+"merkurius": "Merkurius", "mercury": "Merkurius",
+"venus": "Venus",
+"mars": "Mars",
+"jupiter": "Jupiter",
+"saturnus": "Saturnus", "saturn": "Saturnus",
+"uranus": "Uranus",
+"neptunus": "Neptunus", "neptune": "Neptunus",
+"pluto": "Pluto",
+}
+
+CHALDEAN_ORDER = [
+"Mars", "Matahari", "Venus", "Merkurius", "Bulan", "Saturnus", "Jupiter"
+]
+
+BY_ELEMENT_MODERN = {
+"Api": [("Aries", "Mars"), ("Leo", "Matahari"), ("Sagitarius", "Jupiter")],
+"Tanah": [("Taurus", "Venus"), ("Virgo", "Merkurius"), ("Capricorn", "Saturnus")],
+"Udara": [("Gemini", "Merkurius"), ("Libra", "Venus"), ("Aquarius", "Uranus")],
+"Air": [("Cancer", "Bulan"), ("Scorpio", "Pluto"), ("Pisces", "Neptunus")],
+}
+
+CLASSICAL_DIGNITIES = {
+"Matahari": {"domicile": ["Leo"], "exaltation": ("Aries", 19), "detriment": ["Aquarius"], "fall": "Libra"},
+"Bulan": {"domicile": ["Cancer"], "exaltation": ("Taurus", 3), "detriment": ["Capricorn"], "fall": "Scorpio"},
+"Merkurius": {"domicile": ["Gemini", "Virgo"], "exaltation": ("Virgo", 15), "detriment": ["Sagitarius", "Pisces"], "fall": "Pisces"},
+"Venus": {"domicile": ["Taurus", "Libra"], "exaltation": ("Pisces", 27), "detriment": ["Scorpio", "Aries"], "fall": "Virgo"},
+"Mars": {"domicile": ["Aries", "Scorpio"], "exaltation": ("Capricorn", 28), "detriment": ["Libra", "Taurus"], "fall": "Cancer"},
+"Jupiter": {"domicile": ["Sagitarius", "Pisces"], "exaltation": ("Cancer", 15), "detriment": ["Gemini", "Virgo"], "fall": "Capricorn"},
+"Saturnus": {"domicile": ["Capricorn", "Aquarius"], "exaltation": ("Libra", 21), "detriment": ["Cancer", "Leo"], "fall": "Aries"},
+}
+
+MODERN_OUTER = {
+"Uranus": {"domicile": ["Aquarius"], "detriment": ["Leo"]},
+"Neptunus": {"domicile": ["Pisces"], "detriment": ["Virgo"]},
+"Pluto": {"domicile": ["Scorpio"], "detriment": ["Taurus"]},
+}
+
+EGYPTIAN_TERMS = {
+"Aries": [(0, 6, "Jupiter"), (6, 12, "Venus"), (12, 20, "Merkurius"), (20, 25, "Mars"), (25, 30, "Saturnus")],
+"Taurus": [(0, 8, "Venus"), (8, 14, "Merkurius"), (14, 22, "Jupiter"), (22, 27, "Saturnus"), (27, 30, "Mars")],
+"Gemini": [(0, 6, "Merkurius"), (6, 12, "Jupiter"), (12, 17, "Venus"), (17, 24, "Mars"), (24, 30, "Saturnus")],
+"Cancer": [(0, 7, "Mars"), (7, 13, "Venus"), (13, 19, "Merkurius"), (19, 26, "Jupiter"), (26, 30, "Saturnus")],
+"Leo": [(0, 6, "Jupiter"), (6, 11, "Venus"), (11, 18, "Saturnus"), (18, 24, "Merkurius"), (24, 30, "Mars")],
+"Virgo": [(0, 7, "Merkurius"), (7, 17, "Venus"), (17, 21, "Jupiter"), (21, 28, "Mars"), (28, 30, "Saturnus")],
+"Libra": [(0, 6, "Saturnus"), (6, 14, "Merkurius"), (14, 21, "Jupiter"), (21, 28, "Venus"), (28, 30, "Mars")],
+"Scorpio": [(0, 7, "Mars"), (7, 11, "Venus"), (11, 19, "Merkurius"), (19, 24, "Jupiter"), (24, 30, "Saturnus")],
+"Sagitarius": [(0, 12, "Jupiter"), (12, 17, "Venus"), (17, 21, "Merkurius"), (21, 26, "Saturnus"), (26, 30, "Mars")],
+"Capricorn": [(0, 7, "Merkurius"), (7, 14, "Jupiter"), (14, 22, "Venus"), (22, 26, "Saturnus"), (26, 30, "Mars")],
+"Aquarius": [(0, 7, "Merkurius"), (7, 13, "Venus"), (13, 20, "Jupiter"), (20, 25, "Mars"), (25, 30, "Saturnus")],
+"Pisces": [(0, 12, "Venus"), (12, 16, "Jupiter"), (16, 19, "Merkurius"), (19, 28, "Mars"), (28, 30, "Saturnus")],
+}
+
+def lahiri_ayanamsa_deg(year: int) -> float:
+base_2000 = 23.0 + 51.0 / 60.0 + 25.5 / 3600.0
+return base_2000 + (year - 2000) * (50.29 / 3600.0)
+
+def format_dms(deg_float: float) -> str:
+d = int(deg_float)
+m_full = (deg_float - d) * 60.0
+m = int(m_full)
+s = round((m_full - m) * 60.0)
+if s == 60:
+s = 0
+m += 1
+if m == 60:
+m = 0
+d += 1
+return f"{d}°{m:02d}'{s:02d}""
+
+def get_egyptian_term_ruler(sign: str, degree: float) -> str:
+for start, end, ruler in EGYPTIAN_TERMS[sign]:
+if start <= degree < end:
+return ruler
+return EGYPTIAN_TERMS[sign][-1][2]
+
+def analyze_placement(planet_raw: str, sign_raw: str, degree: float, year: int = 2026) -> dict:
+planet = PLANET_ALIASES.get(planet_raw.strip().lower())
+sign = SIGN_ALIASES.get(sign_raw.strip().lower())
+if not planet:
+raise ValueError(f"Planet tidak dikenali: {planet_raw}")
+if not sign:
+raise ValueError(f"Zodiak tidak dikenali: {sign_raw}")
+if not (0.0 <= degree < 30.0):
+raise ValueError("Derajat harus berada pada rentang 0.0 <= degree < 30.0")
+
+```
+sign_names = [s[0] for s in SIGNS]
+sign_idx = sign_names.index(sign)
+element = SIGNS[sign_idx][1]
+decan_idx = min(2, int(degree // 10))  # 0, 1, 2
+
+# Decans
+elem_group = BY_ELEMENT_MODERN[element]
+elem_pos = [x[0] for x in elem_group].index(sign)
+trip_sign, trip_ruler = elem_group[(elem_pos + decan_idx) % 3]
+chaldean_ruler = CHALDEAN_ORDER[(sign_idx * 3 + decan_idx) % 7]
+
+# Egyptian Term
+term_ruler = get_egyptian_term_ruler(sign, degree)
+
+# Tropical -> Sidereal conversion
+trop_abs = sign_idx * 30.0 + degree
+ayanamsa = lahiri_ayanamsa_deg(year)
+sid_abs = (trop_abs - ayanamsa) % 360.0
+sid_sign_idx = int(sid_abs // 30)
+sid_sign = SIGNS[sid_sign_idx][0]
+sid_deg_in_sign = sid_abs - sid_sign_idx * 30.0
+
+# Essential Dignity Evaluation
+dignity_info = {}
+if planet in CLASSICAL_DIGNITIES:
+    cfg = CLASSICAL_DIGNITIES[planet]
+    score = 0
+    flags = []
+    positive_dignity_found = False
+
+    if sign in cfg["domicile"]:
+        score += 5
+        flags.append("Domicile (+5)")
+        positive_dignity_found = True
+
+    ex_sign, ex_deg = cfg["exaltation"]
+    if sign == ex_sign:
+        score += 4
+        exact_note = " [derajat eksaltasi eksak]" if abs(degree - ex_deg) <= 1.0 else f" [eksak di {ex_deg}°]"
+        flags.append(f"Exaltation (+4){exact_note}")
+        positive_dignity_found = True
+
+    if planet == term_ruler:
+        score += 2
+        flags.append("Egyptian Term (+2)")
+        positive_dignity_found = True
+
+    if planet == chaldean_ruler:
+        score += 1
+        flags.append("Chaldean Face (+1)")
+        positive_dignity_found = True
+
+    if sign in cfg["detriment"]:
+        score -= 5
+        flags.append("Detriment (-5)")
+
+    if sign == cfg["fall"]:
+        score -= 4
+        flags.append("Fall (-4)")
+
+    dignity_info = {
+        "system": "Classical Ptolemaic / William Lilly",
+        "conditions": flags if flags else ["Tidak ada dignity/debility mayor pada derajat ini"],
+        "computed_score_ex_triplicity": score,
+        "peregrine_candidate": not positive_dignity_found,
+        "sect_note": "Triplicity (+3) bergantung pada peta siang/malam (sect); verifikasi akhir Peregrine (-5) memerlukan cek Triplicity."
+    }
+else:
+    cfg = MODERN_OUTER[planet]
+    flags = []
+    if sign in cfg["domicile"]:
+        flags.append("Domicile Modern")
+    elif sign in cfg["detriment"]:
+        flags.append("Detriment Modern")
+    else:
+        flags.append("Netral (atribusi modern)")
+    dignity_info = {
+        "system": "Modern Outer Planet Attribution",
+        "conditions": flags,
+        "computed_score_ex_triplicity": None,
+        "note": "Planet luar tidak masuk tabel skor klasik 7 planet Ptolemy."
+    }
+
+return {
+    "input": {
+        "planet": planet,
+        "sign": sign,
+        "element": element,
+        "degree_in_sign": round(degree, 4),
+        "tropical_absolute_deg": round(trop_abs, 4),
+        "tropical_formatted": f"{format_dms(degree)} {sign}",
+    },
+    "decans": {
+        "decan_number": decan_idx + 1,
+        "degree_band": f"{decan_idx * 10}°–{(decan_idx + 1) * 10}°",
+        "modern_triplicity": {"sub_sign": trip_sign, "sub_ruler": trip_ruler},
+        "traditional_chaldean_face_ruler": chaldean_ruler,
+    },
+    "egyptian_term_ruler": term_ruler,
+    "essential_dignity": dignity_info,
+    "sidereal_lahiri": {
+        "year": year,
+        "ayanamsa_dms": format_dms(ayanamsa),
+        "sidereal_sign": sid_sign,
+        "sidereal_degree_in_sign": round(sid_deg_in_sign, 4),
+        "sidereal_formatted": f"{format_dms(sid_deg_in_sign)} {sid_sign}",
+        "shifted_sign": sid_sign != sign,
+    },
+}
+
+```
+
+def main():
+parser = argparse.ArgumentParser(description="Hitung Essential Dignity, Dekan, Term, dan konversi Lahiri.")
+parser.add_argument("--planet", type=str, help="Nama planet (mis. Venus, Mars, Sun, Bulan)")
+parser.add_argument("--sign", type=str, help="Nama zodiak (mis. Pisces, Aries, Leo)")
+parser.add_argument("--degree", type=float, default=0.0, help="Derajat dalam tanda (0.0 - 29.99)")
+parser.add_argument("--year", type=int, default=2026, help="Tahun konversi Lahiri Ayanamsa")
+parser.add_argument("--json", action="store_true", help="Output format JSON")
+args = parser.parse_args()
+
+```
+if args.planet and args.sign:
+    res = analyze_placement(args.planet, args.sign, args.degree, args.year)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== {res['input']['planet']} @ {res['input']['tropical_formatted']} ({res['input']['element']}) ===")
+        print(f"Dekan {res['decans']['decan_number']} ({res['decans']['degree_band']}): "
+              f"Triplisitas={res['decans']['modern_triplicity']['sub_sign']} ({res['decans']['modern_triplicity']['sub_ruler']}) | "
+              f"Chaldean Face={res['decans']['traditional_chaldean_face_ruler']}")
+        print(f"Egyptian Term Ruler : {res['egyptian_term_ruler']}")
+        ed = res["essential_dignity"]
+        print(f"Essential Dignity   : {', '.join(ed['conditions'])}")
+        if ed["computed_score_ex_triplicity"] is not None:
+            print(f"Skor Lilly (ex-Trip): {ed['computed_score_ex_triplicity']:+d} | Peregrine candidate: {ed['peregrine_candidate']}")
+        sid = res["sidereal_lahiri"]
+        print(f"Sidereal Lahiri ({sid['year']}, Ayanamsa {sid['ayanamsa_dms']}): {sid['sidereal_formatted']} (bergeser tanda: {sid['shifted_sign']})")
+    return
+
+# Mode demo jika dipanggil tanpa argumen
+demos = [
+    ("Mars", "Aries", 15.0),
+    ("Venus", "Pisces", 27.0),
+    ("Bulan", "Capricorn", 10.0),
+    ("Matahari", "Leo", 15.5),
+]
+print("Menjalankan uji contoh (gunakan --planet --sign --degree untuk query khusus):\n")
+for p, s, d in demos:
+    r = analyze_placement(p, s, d, args.year)
+    ed = r["essential_dignity"]
+    sid = r["sidereal_lahiri"]
+    print(
+        f"- {r['input']['planet']:9s} {r['input']['tropical_formatted']:18s} | "
+        f"Skor: {ed['computed_score_ex_triplicity']:+d} ({', '.join(ed['conditions'])}) | "
+        f"Face: {r['decans']['traditional_chaldean_face_ruler']:9s} | "
+        f"Term: {r['egyptian_term_ruler']:9s} | "
+        f"Sidereal: {sid['sidereal_formatted']}"
+    )
+
+```
+
+if **name** == "**main**":
+try:
+main()
+except ValueError as err:
+print(f"Error: {err}", file=sys.stderr)
+sys.exit(1)
+'''
+
+# ---------------------------------------------------------------------------
+
+# 3. LOGIKA MIGRASI 4-LAYER & PENULISAN FILE BARU
+
+# ---------------------------------------------------------------------------
+
+FOUR_LAYER_DIRS = [
+"00_system/custom_instructions",
+"00_system/persona",
+"00_system/guardrails/ethos/eq",
+"00_system/guardrails/ethos/iq",
+"00_system/guardrails/ethos/sq",
+"00_system/guardrails/logos/eq",
+"00_system/guardrails/logos/iq",
+"00_system/guardrails/logos/sq",
+"00_system/guardrails/pathos/eq",
+"00_system/guardrails/pathos/iq",
+"00_system/guardrails/pathos/sq",
+"01_knowledge/astrology/signs",
+"01_knowledge/communications",
+"01_knowledge/relationships",
+"01_knowledge/profesional",
+"01_knowledge/culture_knowledge/shio",
+"01_knowledge/culture_knowledge/weton",
+"02_rag/databases",
+"02_rag/datasets",
+"03_capabilities/models",
+"03_capabilities/problem_solving",
+"03_capabilities/skills",
+"03_capabilities/runtime",
+]
+
+MIGRATION_DIR_MAP = [
+("custom_instructions", "00_system/custom_instructions"),
+("persona", "00_system/persona"),
+("ethos/eq", "00_system/guardrails/ethos/eq"),
+("ethos/iq", "00_system/guardrails/ethos/iq"),
+("ethos/sq", "00_system/guardrails/ethos/sq"),
+("logos/eq", "00_system/guardrails/logos/eq"),
+("logos/iq", "00_system/guardrails/logos/iq"),
+("logos/sq", "00_system/guardrails/logos/sq"),
+("pathos/eq", "00_system/guardrails/pathos/eq"),
+("pathos/iq", "00_system/guardrails/pathos/iq"),
+("pathos/sq", "00_system/guardrails/pathos/sq"),
+("star_sign", "01_knowledge/astrology/signs"),
+("astrology", "01_knowledge/astrology"),
+("communications", "01_knowledge/communications"),
+("relationships", "01_knowledge/relationships"),
+("profesional", "01_knowledge/profesional"),
+("culture_knowledge/shio", "01_knowledge/culture_knowledge/shio"),
+("culture_knowledge/weton", "01_knowledge/culture_knowledge/weton"),
+("rag/databases", "02_rag/databases"),
+("rag/datasets", "02_rag/datasets"),
+("models", "03_capabilities/models"),
+("problem_solving", "03_capabilities/problem_solving"),
+("skill", "03_capabilities/skills"),
+("runtime", "03_capabilities/runtime"),
+]
+
+LEGACY_CLEANUP_CANDIDATES = [
+"ethos/eq", "ethos/iq", "ethos/sq", "ethos",
+"logos/eq", "logos/iq", "logos/sq", "logos",
+"pathos/eq", "pathos/iq", "pathos/sq", "pathos",
+"culture_knowledge/shio", "culture_knowledge/weton", "culture_knowledge",
+"rag/databases", "rag/datasets", "rag",
+"custom_instructions", "persona", "star_sign", "astrology",
+"communications", "relationships", "profesional",
+"models", "problem_solving", "skill", "runtime",
+]
+
+def write_decans_csv(path: Path) -> None:
+path.parent.mkdir(parents=True, exist_ok=True)
+with path.open("w", encoding="utf-8", newline="") as f:
+writer = csv.writer(f)
+writer.writerow([
+"decan_global_id",
+"sign",
+"element",
+"decan_in_sign",
+"degree_range",
+"modern_triplicity_sign",
+"modern_triplicity_ruler",
+"chaldean_face_ruler",
+])
+global_id = 0
+for sign_idx, (sign_name, elem, _mod, _trad, _modr) in enumerate(SIGNS_META):
+elem_group = BY_ELEMENT_MODERN[elem]
+elem_pos = [x[0] for x in elem_group].index(sign_name)
+for d in range(3):
+trip_sign, trip_ruler = elem_group[(elem_pos + d) % 3]
+chaldean_ruler = CHALDEAN_ORDER[(sign_idx * 3 + d) % 7]
+global_id += 1
+writer.writerow([
+global_id,
+sign_name,
+elem,
+d + 1,
+f"{d * 10}°–{(d + 1) * 10}°",
+trip_sign,
+trip_ruler,
+chaldean_ruler,
+])
+
+def migrate_and_enrich(base_dir: Path, zip_path: Path | None) -> None:
+mybrain = base_dir / "mybrain"
+mybrain.mkdir(parents=True, exist_ok=True)
+
+```
+# 1. Ekstrak ZIP lama jika parameter --zip diberikan
+if zip_path is not None:
+    if not zip_path.exists():
+        raise FileNotFoundError(f"File ZIP tidak ditemukan: {zip_path}")
+    print(f"[1/4] Mengekstrak {zip_path} ke {base_dir} ...")
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        zf.extractall(base_dir)
+else:
+    print(f"[1/4] Menggunakan direktori eksisting: {mybrain}")
+
+# 2. Buat kerangka direktori 4-layer
+print("[2/4] Membuat kerangka 4-layer ...")
+for rel in FOUR_LAYER_DIRS:
+    (mybrain / rel).mkdir(parents=True, exist_ok=True)
+
+# 3. Pindahkan file lama ke 4-layer secara aman
+moved_count = 0
+for src_rel, dst_rel in MIGRATION_DIR_MAP:
+    src_dir = mybrain / src_rel
+    dst_dir = mybrain / dst_rel
+    if not src_dir.exists() or not src_dir.is_dir():
+        continue
+    for item in sorted(src_dir.iterdir()):
+        if item.is_file():
+            target = dst_dir / item.name
+            shutil.move(str(item), str(target))
+            moved_count += 1
+
+# Bersihkan hanya folder lama yang sudah benar-benar kosong
+removed_dirs = 0
+for rel in LEGACY_CLEANUP_CANDIDATES:
+    candidate = mybrain / rel
+    if candidate.exists() and candidate.is_dir():
+        try:
+            candidate.rmdir()
+            removed_dirs += 1
+        except OSError:
+            pass  # Biarkan jika masih ada file kustom milik pengguna
+
+print(f"[3/4] Migrasi selesai: {moved_count} file dipindahkan, {removed_dirs} folder lama kosong dibersihkan.")
+
+# 4. Tulis 12 file pelengkap domain zodiak
+new_text_files = {
+    "README.md": README_MD,
+    "01_knowledge/astrology/04_12_rumah_astrologi_dan_sistem_house.md": MD_HOUSES,
+    "01_knowledge/astrology/05_planet_dan_esensial_dignity.md": MD_PLANETS_DIGNITIES,
+    "01_knowledge/astrology/06_36_dekan_kasdim_dan_triplisitas.md": MD_DECANS,
+    "01_knowledge/astrology/07_gerak_retrograde_astronomi_vs_astrologi.md": MD_RETROGRADE,
+    "01_knowledge/relationships/sinastri_dan_kompatibilitas_peta_penuh.md": MD_SYNASTRY,
+    "03_capabilities/problem_solving/sop_analisis_zodiak_dua_lensa.md": MD_SOP,
+    "03_capabilities/skills/essential_dignity_scorer.md": MD_SKILL_DIGNITY,
+    "03_capabilities/runtime/dignity_and_decan_lookup.py": DIGNITY_RUNTIME_PY,
+}
+
+written = 0
+for rel_path, content in new_text_files.items():
+    out = mybrain / rel_path
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(content.lstrip("\n"), encoding="utf-8")
+    written += 1
+
+# JSON & CSV terstruktur
+(mybrain / "02_rag/datasets/planets_dignities_and_speeds.json").write_text(
+    json.dumps(PLANETS_DATASET, ensure_ascii=False, indent=2) + "\n",
+    encoding="utf-8",
+)
+written += 1
+
+(mybrain / "02_rag/datasets/houses_12_structure.json").write_text(
+    json.dumps(HOUSES_DATASET, ensure_ascii=False, indent=2) + "\n",
+    encoding="utf-8",
+)
+written += 1
+
+write_decans_csv(mybrain / "02_rag/datasets/decans_36_lookup.csv")
+written += 1
+
+# Set executable bit untuk skrip runtime
+runtime_file = mybrain / "03_capabilities/runtime/dignity_and_decan_lookup.py"
+runtime_file.chmod(0o755)
+
+total_files = sum(1 for p in mybrain.rglob("*") if p.is_file())
+print(f"[4/4] Berhasil membuat {written} file pelengkap baru. Total file di mybrain/: {total_files}")
+
+```
+
+if **name** == "**main**":
+ap = argparse.ArgumentParser(description="Migrasi mybrain/ ke 4-layer + tambah 12 file pelengkap zodiak.")
+ap.add_argument(
+"--base",
+type=Path,
+default=Path("."),
+help="Direktori induk yang berisi folder mybrain/ (default: direktori saat ini)",
+)
+ap.add_argument(
+"--zip",
+type=Path,
+default=None,
+help="Opsional: path ke mybrain_astrology_ai_pack.zip untuk diekstrak sebelum migrasi",
+)
+cli_args = ap.parse_args()
+migrate_and_enrich(cli_args.base.resolve(), cli_args.zip.resolve() if cli_args.zip else None)
+
+```
+
+---
+
+## Cara Menjalankan & Menguji di Terminal
+
+```bash
+cd /media/nabhanrp/ARCH_MAIN/home/nabhanrp/playground
+
+# 1. Jalankan migrasi + buat 12 file pelengkap (tambahkan --zip jika ZIP lama belum diekstrak)
+python3 setup_mybrain_4layer.py --base . --zip ./mybrain_astrology_ai_pack.zip
+
+# 2. Lihat struktur 4-layer baru yang sudah rapi
+tree mybrain/
+
+# 3. Uji runtime baru (mode demo & mode JSON untuk AI tool-calling)
+python3 mybrain/03_capabilities/runtime/dignity_and_decan_lookup.py
+python3 mybrain/03_capabilities/runtime/dignity_and_decan_lookup.py --planet Venus --sign Pisces --degree 27 --json
+
+```
+
+Kalau setelah dicoba strukturnya terasa sudah pas, langkah berikutnya kamu bisa memilih mau bikin **skrip *indexer* RAG lokal** (misalnya ke SQLite FTS5 / ChromaDB dari `01_knowledge/` & `02_rag/`) atau langsung lanjut melengkapi domain baru seperti `culture_knowledge/shio` dan `culture_knowledge/weton`.
